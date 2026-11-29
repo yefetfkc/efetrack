@@ -36,6 +36,16 @@ sunucuda duruyordu ve düzenli bir yedeği yoktu. efeTrack bu sorunları kendi g
   <img src="docs/efetrack/details-light.jpg" width="49%" alt="Aydınlık tema">
 </p>
 
+## 📱 Telefonda
+
+Telefonda tam çalışır; menü alttan açılır, sayfalar tek sütuna dizilir. Karanlık, aydınlık ve sistem teması burada da geçerlidir.
+
+| Ana sayfa | Film sayfası | Film serileri | Rastgele öneri | Aydınlık tema |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="docs/efetrack/home-tel.jpg" alt="Telefonda ana sayfa"> | <img src="docs/efetrack/details-tel.jpg" alt="Telefonda film sayfası"> | <img src="docs/efetrack/series-tel.jpg" alt="Telefonda film serileri"> | <img src="docs/efetrack/random-tel.jpg" alt="Telefonda rastgele öneri"> | <img src="docs/efetrack/details-light-tel.jpg" alt="Telefonda aydınlık tema"> |
+
+*Ekran görüntüleri örnek verilerle alınmıştır; gerçek kullanıcı verisi içermez.*
+
 ## 📈 Sunucuda
 
 efeTrack kendi sunucumda Docker ile çalışıyor ve düzenli olarak kendim kullanıyorum. Uygulamanın çevresinde:
