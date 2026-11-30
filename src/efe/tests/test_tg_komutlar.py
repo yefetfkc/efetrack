@@ -230,12 +230,12 @@ class VersionTests(TestCase):
 
         from efe import yenilikler
 
-        self.assertEqual(settings.VERSION, "1.0.2")
+        self.assertEqual(settings.VERSION, yenilikler.ENTRIES[0]["surum"])
         self.assertEqual(yenilikler.SURUM, yenilikler.ENTRIES[0]["surum"])
         user = get_user_model().objects.create_user(username="efe", password="pw")
         self.client.force_login(user)
         page = self.client.get(reverse("about"))
-        self.assertContains(page, "1.0.2")
+        self.assertContains(page, yenilikler.ENTRIES[0]["surum"])
         self.assertNotContains(page, "Yamtrack")
         self.assertNotContains(page, "yamtrack")
 

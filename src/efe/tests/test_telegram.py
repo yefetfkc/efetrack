@@ -173,6 +173,13 @@ class TelegramTests(TestCase):
         self.assertEqual(len(rows("/son 3")), 3)
         self.assertIn("S1B10", rows("/son 3")[0])  # newest first
         self.assertEqual(len(rows("/son 999")), 12)
+        with patch.object(telegram, "RECENT_MAX", 5):
+            self.assertEqual(len(rows("/son 999")), 5)
+        Episode.objects.update(end_date=now)
+        type(self.season_item).objects.filter(media_type=MediaTypes.EPISODE.value).update(title="Ç" * 400)
+        long_text, _ = telegram.handle_command(self.user, "/son 50")
+        self.assertLessEqual(len(long_text), 4096)
+        self.assertIn("tane daha", long_text)
         self.assertIn("En fazla 50", telegram.handle_command(self.user, "/son 999")[0])
         for bad in ("/son 0", "/son abc", "/son -5"):
             text, _ = telegram.handle_command(self.user, bad)

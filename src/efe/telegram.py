@@ -30,6 +30,7 @@ TV_TYPES = (MediaTypes.TV.value, MediaTypes.SEASON.value)
 MAX_LINES = 40
 RECENT_DEFAULT = 8
 RECENT_MAX = 50
+TELEGRAM_LIMIT = 4096
 
 COMMANDS = [
     ("bugun", "Bugün çıkan bölümler ve yayınlar"),
@@ -321,9 +322,17 @@ def recent_text(user, limit=RECENT_DEFAULT):
     if not rows:
         return "Henüz izleme kaydın yok."
     lines = ["Son izlediklerin:"]
+    shown = rows[:limit]
+    size = len(lines[0])
     with translation.override(user.language or "tr"):
-        for when, title in rows[:limit]:
-            lines.append(f"▸ {title} · {formats.date_format(timezone.localtime(when), 'j M H:i')}")
+        for index, (when, title) in enumerate(shown):
+            line = f"▸ {title} · {formats.date_format(timezone.localtime(when), 'j M H:i')}"
+            # Telegram refuses messages over 4096 characters; keep room for the "… ve N tane daha" line.
+            if size + 1 + len(line) > TELEGRAM_LIMIT - 100:
+                lines.append(f"… ve {len(shown) - index} tane daha (mesaj sınırı)")
+                break
+            lines.append(line)
+            size += 1 + len(line)
     return "\n".join(lines)
 
 
