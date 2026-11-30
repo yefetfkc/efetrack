@@ -13,6 +13,15 @@ SHOW_DAYS = 21
 
 ENTRIES = [
     {
+        "id": "2026-11-30-1.0.3",
+        "surum": "1.0.3",
+        "date": date(2026, 11, 30),
+        "title": "efeTrack 1.0.3: /son komutuna sayı",
+        "items": [
+            ("📜", "Telegram: /son artık sayı alıyor. /son 15 son izlediğin 15 bölüm ve filmi gösterir (en fazla 50); sayı yazmazsan yine 8."),
+        ],
+    },
+    {
         "id": "2026-11-20-1.0.2",
         "surum": "1.0.2",
         "date": date(2026, 11, 20),

@@ -158,6 +158,26 @@ class TelegramTests(TestCase):
             text, _ = telegram.handle_command(self.user, command)
             self.assertTrue(text)
 
+    def test_recent_takes_a_count(self, *_):
+        now = timezone.now()
+        for n in range(10, 22):
+            item = make_item(900, MediaTypes.EPISODE.value, season_number=1, episode_number=n)
+            Episode.objects.create(related_season=self.season, item=item, end_date=now - timedelta(hours=n))
+
+        def rows(command):
+            text, _ = telegram.handle_command(self.user, command)
+            return [line for line in text.splitlines() if line.startswith("▸")]
+
+        self.assertEqual(len(rows("/son")), 8)
+        self.assertEqual(len(rows("/son 10")), 10)
+        self.assertEqual(len(rows("/son 3")), 3)
+        self.assertIn("S1B10", rows("/son 3")[0])  # newest first
+        self.assertEqual(len(rows("/son 999")), 12)
+        self.assertIn("En fazla 50", telegram.handle_command(self.user, "/son 999")[0])
+        for bad in ("/son 0", "/son abc", "/son -5"):
+            text, _ = telegram.handle_command(self.user, bad)
+            self.assertIn("Sayı yaz", text, bad)
+
     # MARK: review fixes
 
     def test_turkish_and_accent_free_search(self, *_):

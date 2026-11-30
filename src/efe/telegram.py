@@ -28,6 +28,8 @@ API = "https://api.telegram.org/bot{token}/{method}"
 TGRAM = re.compile(r"^tgram://(?P<token>\d+:[\w-]+)/(?P<chats>[^?#]+)", re.IGNORECASE)
 TV_TYPES = (MediaTypes.TV.value, MediaTypes.SEASON.value)
 MAX_LINES = 40
+RECENT_DEFAULT = 8
+RECENT_MAX = 50
 
 COMMANDS = [
     ("bugun", "Bugün çıkan bölümler ve yayınlar"),
@@ -36,7 +38,7 @@ COMMANDS = [
     ("devam", "Yarım kalan dizilerin ve son izlediğin bölüm"),
     ("nezaman", "Bir dizinin sıradaki bölümü ne zaman? (/nezaman Dizi Adı)"),
     ("izledim", "Bir dizinin sıradaki bölümünü izledim yap (/izledim Dizi Adı)"),
-    ("son", "Son izlediğin 8 bölüm ve film"),
+    ("son", "Son izlediğin bölüm ve filmler (/son 15; sayı yazmazsan 8)"),
     ("gecmis", "O gün ne izledin? (/gecmis dün, /gecmis 12 Ekim)"),
     ("nerede", "Hangi platformda izlenir? (/nerede Film ya da Dizi Adı)"),
     ("takvim", "Bu ayın afişli takvim görseli"),
@@ -300,7 +302,7 @@ def continuing_text(user):
     return "\n".join(lines)
 
 
-def recent_text(user, limit=8):
+def recent_text(user, limit=RECENT_DEFAULT):
     movie_model = apps.get_model("app", "movie")
     rows = [
         (episode.end_date, f"{episode.item.title} S{episode.item.season_number}B{episode.item.episode_number}")
@@ -323,6 +325,19 @@ def recent_text(user, limit=8):
         for when, title in rows[:limit]:
             lines.append(f"▸ {title} · {formats.date_format(timezone.localtime(when), 'j M H:i')}")
     return "\n".join(lines)
+
+
+def recent_command(user, argument):
+    """/son, /son 15: the last N watched episodes and films (1..RECENT_MAX)."""
+    if not argument:
+        return recent_text(user)
+    if not argument.isdecimal() or int(argument) < 1:
+        return f"Sayı yaz: /son 15 (en fazla {RECENT_MAX})."
+    limit = min(int(argument), RECENT_MAX)
+    text = recent_text(user, limit)
+    if int(argument) > RECENT_MAX:
+        text += f"\n(En fazla {RECENT_MAX} gösterebiliyorum.)"
+    return text
 
 
 def stats_text(user):
@@ -601,7 +616,7 @@ def _handle_command(user, text):
     if command == "devam":
         return continuing_text(user), None
     if command == "son":
-        return recent_text(user), None
+        return recent_command(user, argument), None
     if command in ("ozet", "özet"):
         return stats_text(user), None
     if command in ("gecmis", "geçmiş", "gecmiş", "geçmis"):
