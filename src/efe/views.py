@@ -58,6 +58,65 @@ def notifications(request):
 
 
 @require_GET
+def suggestions(request):
+    """Home page suggestions bar (htmx; loaded after the page).
+
+    ?bas=N&adet=K: K suggestions starting at N (K = as many as fit in one row, worked out by the page).
+    """
+    from efe import oneriler  # noqa: PLC0415
+
+    def number(name, default, low, high):
+        try:
+            return max(low, min(high, int(request.GET.get(name, default) or default)))
+        except ValueError:
+            return default
+
+    hidden = oneriler.parse_hidden(request.GET.get("gizli"))
+    seed = request.GET.get("kaynak", "")
+    try:
+        if seed:  # "Man of Steel gibi" was pressed: that favourite's suggestions in a row of their own
+            title, entries = oneriler.from_seed(request.user, seed, number("adet", 12, 1, 24), hidden)
+            return render(request, "efe/components/oneriler_kaynak.html", {"entries": entries, "seed_title": title})
+        entries, next_start = oneriler.window(request.user, number("bas", 0, 0, 100000), number("adet", 12, 1, 24), hidden)
+    except Exception:  # noqa: BLE001 - the home page must never break
+        logger.exception("Could not build the suggestions bar")
+        entries, next_start = [], 0
+    start = number("bas", 0, 0, 100000)
+    return render(request, "efe/components/oneriler.html", {"entries": entries, "start": start, "next_start": next_start})
+
+
+@require_GET
+def live_search(request):
+    """Search-as-you-type for the top bar: the first six results as JSON (cached ten minutes)."""
+    from app import config  # noqa: PLC0415
+
+    query = (request.GET.get("q") or "").strip()[:100]
+    media_type = request.GET.get("tur") or MediaTypes.TV.value
+    if len(query) < 2 or media_type not in MediaTypes.values or media_type in (MediaTypes.SEASON.value, MediaTypes.EPISODE.value):
+        return JsonResponse({"results": []})
+    key = f"efe-canli-{media_type}-{int(bool(request.user.show_adult_titles))}-{query.casefold()}"
+    results = cache.get(key)
+    if results is None:
+        try:
+            source = config.get_default_source_name(media_type).value
+            data = services.search(media_type, query, 1, source, show_adult_titles=request.user.show_adult_titles)
+        except Exception:  # noqa: BLE001 - the box keeps working; Enter still opens the full search
+            logger.warning("Live search failed for %s %r", media_type, query)
+            return JsonResponse({"results": []})
+        results = [
+            {
+                "title": r.get("title") or "",
+                "year": r.get("release_year") or "",
+                "image": r.get("image") or "",
+                "url": media_url(r),
+            }
+            for r in (data or {}).get("results", [])[:6]
+        ]
+        cache.set(key, results, 600)
+    return JsonResponse({"results": results})
+
+
+@require_GET
 def notifications_menu(request):
     """Return the bell dropdown content (htmx)."""
     center = notification_center.build(request.user)

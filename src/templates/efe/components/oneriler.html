@@ -1,0 +1,34 @@
+{# efeTrack: home page suggestions bar (loaded with htmx). Needs: entries, start, next_start #}
+{% if entries %}
+<section class="efe-oneriler bg-ef-card rounded-lg p-4 shadow-lg" aria-label="Senin için öneriler" data-start="{{ start }}"
+         x-data="{ open: (() => { try { return localStorage.getItem('efe-oneriler-acik') !== '0'; } catch (e) { return true; } })() }"
+         x-init="$watch('open', (v) => { try { localStorage.setItem('efe-oneriler-acik', v ? '1' : '0'); } catch (e) {} })">
+  <div class="flex items-center justify-between gap-3" :class="open ? 'mb-3' : ''">
+    <button type="button" class="efe-oneriler-head" data-efe-silent :aria-expanded="open ? 'true' : 'false'"
+            @click="open = !open; efe.sound && efe.sound.play(open ? 'slide' : 'tick')">
+      <svg class="efe-oneriler-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+      <span class="text-sm font-semibold text-gray-300"><span aria-hidden="true">✨</span> Senin için öneriler
+        <span class="text-xs text-gray-400 font-normal">· beğendiklerine benzeyenler</span></span>
+    </button>
+    <button type="button" class="efe-oneriler-btn" title="Başka öneriler" aria-label="Başka öneriler" x-show="open"
+            @click="efe.oneriler.load({{ next_start }})">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.5h2.5c3 0 4 7 7 7H14M12 9.5l2 2-2 2M2 11.5h2.5c1.2 0 2-1 2.6-2.2M9.4 6.7C10 5.5 10.8 4.5 12 4.5h2M12 2.5l2 2-2 2"/></svg>
+    </button>
+  </div>
+  <div x-show="open" x-transition.opacity.duration.200ms>
+    <div class="efe-oneri-row">
+    {% for entry in entries %}
+      <div class="efe-oneri" data-key="{{ entry.key }}" data-url="{{ entry.url }}" data-title="{{ entry.title }}">
+        <a href="{{ entry.url }}" class="block group" title="{{ entry.title }}">
+          <span class="efe-oneri-poster"><img alt="" src="{{ IMG_NONE }}" data-src="{{ entry.image }}" class="lazyload"></span>
+          <span class="efe-oneri-line text-sm font-semibold text-ef-fg mt-1.5">{{ entry.title }}</span>
+        </a>
+        <button type="button" class="efe-oneri-why efe-oneri-line text-xs text-gray-400" data-seed="{{ entry.seed }}" data-efe-silent
+                title="Bu öneri nereden geldi?" @click="efe.oneriler.why($el)">{{ entry.reason }}</button>
+      </div>
+    {% endfor %}
+    </div>
+    <div class="efe-oneri-kaynak" data-efe-oneri-kaynak></div>
+  </div>
+</section>
+{% endif %}

@@ -1,0 +1,19 @@
+{# efeTrack: the suggestions that came from one favourite (opened from "X gibi"). Needs: entries, seed_title #}
+{% if entries %}
+<div class="efe-oneri-kaynak-head">
+  <span class="text-xs text-gray-400">Kaynağı <strong class="text-ef-fg font-semibold">{{ seed_title }}</strong> olan öneriler</span>
+  <button type="button" class="efe-oneriler-btn" aria-label="Kapat" title="Kapat" data-efe-silent @click="efe.oneriler.why(null)">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10 8 5.5l4.5 4.5"/></svg>
+  </button>
+</div>
+<div class="efe-oneri-row">
+  {% for entry in entries %}
+      <div class="efe-oneri" data-key="{{ entry.key }}" data-url="{{ entry.url }}" data-title="{{ entry.title }}">
+        <a href="{{ entry.url }}" class="block group" title="{{ entry.title }}">
+          <span class="efe-oneri-poster"><img alt="" src="{{ IMG_NONE }}" data-src="{{ entry.image }}" class="lazyload"></span>
+          <span class="efe-oneri-line text-sm font-semibold text-ef-fg mt-1.5">{{ entry.title }}</span>
+        </a>
+      </div>
+  {% endfor %}
+</div>
+{% endif %}

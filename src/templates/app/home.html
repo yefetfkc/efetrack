@@ -21,6 +21,13 @@
     <div class="efe-home-head">
       <h1 class="text-3xl font-bold">{% trans "Home" %}</h1>
       <div class="efe-home-actions">
+        {# efeTrack: arrange the home page (drag sections, turn them off) #}
+        <button type="button" title="Ana sayfadaki bölümleri sırala, istemediğini kapat" data-efe-silent
+                class="efe-home-edit-btn inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md border border-gray-700 bg-ef-raised px-4 py-2 text-sm font-medium text-gray-300 transition-colors hover:bg-ef-hover hover:text-ef-fg cursor-pointer"
+                @click="efe.homeLayout && efe.homeLayout.edit()">
+          <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/><circle cx="5.5" cy="4" r="1.3" fill="currentColor"/><circle cx="10.5" cy="8" r="1.3" fill="currentColor"/><circle cx="6.5" cy="12" r="1.3" fill="currentColor"/></svg>
+          <span class="efe-home-edit-label">Düzenle</span>
+        </button>
         {# efeTrack: cinema mode on (or back to its picture after "Ana sayfanın tamamı") #}
         <button type="button"
                 title="Tek dev afiş: şimdi ne izlesem?"
@@ -61,27 +68,29 @@
       </div>
     </div>
 
-    {# efeTrack: summary tiles #}
-    {% efe_home_stats user as efe_stats %}
-    {% if efe_stats %}
-      {% include "efe/components/home_stats.html" with stats=efe_stats %}
-    {% endif %}
+    {# efeTrack: the home page sections can be reordered and turned off ("Düzenle"); efe-ui.js applies the saved order #}
+    <div class="efe-home" data-efe-home>
+      {% efe_home_stats user as efe_stats %}
+      {% if efe_stats %}
+        <div class="efe-home-part" data-part="ozet" data-title="Özet kartları">{% include "efe/components/home_stats.html" with stats=efe_stats %}</div>
+      {% endif %}
 
-    {# efeTrack: on this day in earlier years #}
-    {% efe_on_this_day user as efe_memories %}
-    {% if efe_memories %}
-      <div class="mb-8">{% include "efe/components/on_this_day.html" with years=efe_memories %}</div>
-    {% endif %}
+      {# suggestions: loaded after the page so it never slows it down #}
+      <div class="efe-home-part efe-oneriler-slot" data-part="oneriler" data-title="Senin için öneriler" data-endpoint="{% url 'efe_oneriler' %}"
+           x-data x-init="efe.oneriler && efe.oneriler.on() && efe.oneriler.load(0)"></div>
 
-    {# efeTrack: upcoming releases strip #}
-    {% efe_home_upcoming user as efe_upcoming %}
-    {% if efe_upcoming %}
-      {% include "efe/components/home_upcoming.html" with entries=efe_upcoming %}
-    {% endif %}
+      {% efe_on_this_day user as efe_memories %}
+      {% if efe_memories %}
+        <div class="efe-home-part" data-part="gecmis" data-title="Geçmiş yıllarda bugün">{% include "efe/components/on_this_day.html" with years=efe_memories %}</div>
+      {% endif %}
 
-    <div class="space-y-15">
+      {% efe_home_upcoming user as efe_upcoming %}
+      {% if efe_upcoming %}
+        <div class="efe-home-part" data-part="yaklasan" data-title="Yaklaşanlar">{% include "efe/components/home_upcoming.html" with entries=efe_upcoming %}</div>
+      {% endif %}
+
       {% for section in home_sections %}
-        {% include "app/components/home_section.html" with section=section %}
+        <div class="efe-home-part" data-part="liste-{{ section.key }}" data-title="{{ section.key|media_status_readable|capfirst }}">{% include "app/components/home_section.html" with section=section %}</div>
       {% endfor %}
     </div>
   </div>
