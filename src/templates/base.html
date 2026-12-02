@@ -482,6 +482,7 @@
                           {# Search input #}
                           <input type="search"
                                  id="global-search"
+                                 data-efe-live="{% url 'efe_live_search' %}"
                                  name="q"
                                  value="{{ request.GET.q }}"
                                  :placeholder="getPlaceholder()"

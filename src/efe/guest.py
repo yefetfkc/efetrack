@@ -29,6 +29,7 @@ ALWAYS_ALLOWED = ("/accounts/logout/",)
 ALLOWED_EXACT = {
     "/", "/search", "/statistics", "/journal", "/calendar", "/lists", "/poster-duvari",
     "/yenilikler", "/planlananlar", "/sinema-modu", "/film-serileri", "/rastgele", "/rastgele/sec", "/sw.js", "/serviceworker.js",
+    "/oneriler", "/arama/canli",
 }
 ALLOWED_PREFIXES = (
     "/details/", "/ekip/", "/list/", "/history_modal/", "/fragman/", "/evren/", "/puanlar/", "/oyuncu/",

@@ -103,7 +103,8 @@ def cached(user, refresh=False):
         if data is not None:
             return data
     data = build(user)
-    cache.set(key, data, CACHE_SECONDS)
+    # An empty pool (TMDB down, or no favourites yet) is tried again soon instead of after six hours.
+    cache.set(key, data, CACHE_SECONDS if data else 300)
     return data
 
 

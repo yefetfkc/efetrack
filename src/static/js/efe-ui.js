@@ -1462,7 +1462,7 @@
       if (query.length < 2) { close(); return; }
       const typeField = el.form && el.form.querySelector('[name="media_type"]');
       const id = ++seq;
-      fetch("/arama/canli?" + new URLSearchParams({ q: query, tur: typeField ? typeField.value : "tv" }), { credentials: "same-origin" })
+      fetch((el.dataset.efeLive || "/arama/canli") + "?" + new URLSearchParams({ q: query, tur: typeField ? typeField.value : "tv" }), { credentials: "same-origin" })
         .then((r) => (r.ok ? r.json() : { results: [] }))
         .then((data) => { if (id === seq) render(el, query, data.results || []); })
         .catch(() => {});
