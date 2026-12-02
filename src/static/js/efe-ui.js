@@ -1243,24 +1243,46 @@
   // Back / forward buttons next to the logo. The Navigation API (where available) says whether there is
   // somewhere to go; otherwise both stay enabled.
   (function historyButtons() {
-    const back = document.querySelector('[data-efe-history="back"]');
-    const forward = document.querySelector('[data-efe-history="forward"]');
-    if (!back || !forward) return;
+    const backs = document.querySelectorAll('[data-efe-history="back"]');
+    const forwards = document.querySelectorAll('[data-efe-history="forward"]');
+    if (!backs.length) return;
     const nav = window.navigation;
     function refresh() {
       // Worked out from the entry list: WebKit's canGoForward can stay false after going back.
       const cur = nav && nav.currentEntry, list = cur && nav.entries ? nav.entries() : null;
       const canBack = list ? cur.index > 0 : history.length > 1;
       const canForward = list ? cur.index < list.length - 1 : true;
-      back.setAttribute("aria-disabled", canBack ? "false" : "true");
-      forward.setAttribute("aria-disabled", canForward ? "false" : "true");
+      backs.forEach((b) => b.setAttribute("aria-disabled", canBack ? "false" : "true"));
+      forwards.forEach((b) => b.setAttribute("aria-disabled", canForward ? "false" : "true"));
     }
-    back.addEventListener("click", () => { if (back.getAttribute("aria-disabled") !== "true") history.back(); });
-    forward.addEventListener("click", () => { if (forward.getAttribute("aria-disabled") !== "true") history.forward(); });
+    backs.forEach((b) => b.addEventListener("click", () => { if (b.getAttribute("aria-disabled") !== "true") history.back(); }));
+    forwards.forEach((b) => b.addEventListener("click", () => { if (b.getAttribute("aria-disabled") !== "true") history.forward(); }));
     if (nav && nav.addEventListener) nav.addEventListener("currententrychange", refresh);
     window.addEventListener("pageshow", () => { refresh(); setTimeout(refresh, 300); });
     window.addEventListener("popstate", refresh);
     refresh();
+  })();
+
+  // The logo collapses / expands the sidebar on wide windows (Home is already in the sidebar); on phones,
+  // where the sidebar is a slide-in menu, it still goes home.
+  (function logoToggle() {
+    const wide = window.matchMedia ? window.matchMedia("(min-width: 1024px)") : null;
+    const items = document.querySelectorAll("[data-efe-logo-toggle]");
+    function label() {
+      const text = efe.sidebar && efe.sidebar.collapsed() ? "Kenar çubuğunu genişlet" : "Kenar çubuğunu daralt";
+      items.forEach((el) => { if (el.tagName === "A") { el.title = wide && wide.matches ? text : ""; } });
+    }
+    items.forEach((el) => el.addEventListener("click", (event) => {
+      if (el.tagName === "A" && !(wide && wide.matches)) return;
+      if (!efe.sidebar) return;
+      event.preventDefault();
+      efe.sidebar.toggle();
+      if (efe.sound) efe.sound.play("slide");
+      label();
+    }));
+    window.addEventListener("efe-sidebar-changed", label);
+    if (wide && wide.addEventListener) wide.addEventListener("change", label);
+    label();
   })();
 
   // Background music controls. The music itself is efe-noel-muzik.js (stations: Noel, Lo-fi, Piyano,

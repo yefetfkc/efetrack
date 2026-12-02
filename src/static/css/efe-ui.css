@@ -447,7 +447,20 @@ html.light .efe-palette-backdrop { background: rgb(15 23 42 / .18); }
 .efe-history button:active { transform: scale(.92); }
 .efe-history button[aria-disabled="true"] { opacity: .2; cursor: default; background: transparent; }
 .efe-history svg { width: 15px; height: 15px; }
-@media (min-width: 1024px) { html[data-sidebar="collapsed"] .efe-history { display: none; } }
+@media (min-width: 1024px) { html[data-sidebar="collapsed"] .efe-sidebar-head .efe-history { display: none; } }
+/* Collapsed sidebar: the arrows sit at the far left of the top bar (and in the Mac app, where the window
+   buttons cover the logo, the small "e" that opens the sidebar again). */
+.efe-topnav { display: none; }
+@media (min-width: 1024px) {
+  html[data-sidebar="collapsed"] .efe-topnav { display: flex; align-items: center; gap: 4px; position: absolute; left: 12px; top: 0; bottom: 0; z-index: 1; }
+  html[data-sidebar="collapsed"] .efe-topnav .efe-history { margin: 0; }
+}
+.efe-topnav-mark { display: none; align-items: center; justify-content: center; width: 30px; height: 30px; border: 0; border-radius: 8px;
+  background: transparent; cursor: pointer; transition: background .15s, transform .15s; }
+.efe-topnav-mark img { width: 20px; height: 20px; }
+.efe-topnav-mark:hover { background: var(--ef-chrome-hover, rgba(127,127,127,.14)); }
+.efe-topnav-mark:active { transform: scale(.92); }
+html.efe-mac:not(.efe-fullscreen) .efe-topnav-mark { display: inline-flex; }
 .efe-sidebar-mark { display: none; }
 .efe-sidebar-toggle .efe-when-collapsed { display: none; }
 @media (min-width: 1024px) {
