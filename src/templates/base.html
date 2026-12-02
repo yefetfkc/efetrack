@@ -71,9 +71,12 @@
           var season = (root.getAttribute('data-season') || '').split(' ');
           var seasonal = JSON.parse(localStorage.getItem('efe-mevsim') || '{}') || {};
           var year = String(new Date().getFullYear());
-          ['leaves', 'blossoms', 'bats'].forEach(function (name) {
+          ['leaves', 'blossoms', 'bats', 'ornaments'].forEach(function (name) {
             var pref = seasonal[name] || '';
-            var on = pref === 'on' || (pref !== 'off:' + year && season.indexOf(name) !== -1);
+            var due = season.indexOf(name) !== -1 || (name === 'ornaments' && root.dataset.tone === 'xmas');
+            // the Christmas season runs into January: it belongs to December's year
+            var key = name === 'ornaments' && new Date().getMonth() === 0 ? String(+year - 1) : year;
+            var on = pref === 'on' || (pref !== 'off:' + key && due);
             if (on) root.setAttribute('data-fx-' + name, ''); else root.removeAttribute('data-fx-' + name);
           });
         } catch (e) {}
@@ -140,6 +143,7 @@
     <div id="efe-fx-leaves" class="efe-fx efe-fx-season" aria-hidden="true"></div>
     <div id="efe-fx-blossoms" class="efe-fx efe-fx-season" aria-hidden="true"></div>
     <div id="efe-fx-bats" class="efe-fx efe-fx-season" aria-hidden="true"></div>
+    <div id="efe-fx-ornaments" class="efe-fx efe-fx-season" aria-hidden="true"></div>
     {% if request.efe_guest %}
       <div style="position:sticky;top:0;z-index:60;display:flex;gap:.75rem;align-items:center;justify-content:center;flex-wrap:wrap;padding:6px 12px;font-size:13px;font-weight:600"
            class="bg-indigo-600 text-white">

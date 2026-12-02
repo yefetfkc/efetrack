@@ -272,6 +272,28 @@
               </span>
               <span class="efe-fx-dot" aria-hidden="true"><svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></span>
             </button>
+            <button type="button" role="switch" class="efe-fx-card" data-efe-silent
+                    :aria-checked="on.ornaments ? 'true' : 'false'" aria-label="Noel süsleri"
+                    @click="on.ornaments = !on.ornaments; efe.fx.set('ornaments', on.ornaments); efe.sound.play('switch')">
+              <span class="efe-fx-emoji" aria-hidden="true">🎄</span>
+              <span class="min-w-0">
+                <span class="block text-sm font-medium text-ef-fg">Noel süsleri</span>
+                <span class="block text-xs text-gray-400">1 Ara – 6 Oca ve Noel temasında</span>
+              </span>
+              <span class="efe-fx-dot" aria-hidden="true"><svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></span>
+            </button>
+            <button type="button" role="switch" class="efe-fx-card" data-efe-silent
+                    x-data="{ music: efe.xmasMusic ? efe.xmasMusic.on() : true }"
+                    @efe-xmas-music-changed.window="music = $event.detail.on"
+                    :aria-checked="music ? 'true' : 'false'" aria-label="Noel müziği"
+                    @click="music = !music; efe.xmasMusic && efe.xmasMusic.set(music); efe.sound.play('switch')">
+              <span class="efe-fx-emoji" aria-hidden="true">🎵</span>
+              <span class="min-w-0">
+                <span class="block text-sm font-medium text-ef-fg">Noel müziği</span>
+                <span class="block text-xs text-gray-400">Noel temasında arka planda, kısık sesle</span>
+              </span>
+              <span class="efe-fx-dot" aria-hidden="true"><svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></span>
+            </button>
           </div>
         </div>
       </div>

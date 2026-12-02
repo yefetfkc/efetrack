@@ -1091,7 +1091,7 @@
 
   // Seasonal effects: a few small SVG pieces each with its own random path, so they look natural.
   // Built only when the effect is turned on; only transform animates (compositor, no repaint).
-  const SEASONAL = ["leaves", "blossoms", "bats"];
+  const SEASONAL = ["leaves", "blossoms", "bats", "ornaments"];
   const LEAF = [
     '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c4.5 3.6 7 7.6 6.4 12.1C17.9 18.4 15 21 12 22c-3-1-5.9-3.6-6.4-7.9C5 9.6 7.5 5.6 12 2z"/><path d="M12 5.5V21M12 10l3-2.4M12 14l-3.2-2.6M12 17.5l2.8-2.2" stroke="rgba(0,0,0,.22)" stroke-width="1" fill="none" stroke-linecap="round"/></svg>',
     '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l1.6 4.2 3.2-1.4-.9 3.8 3.9.4-2.6 2.9 2.2 1.8-4 .8.5 3.2-3.4-1.6-.5 4.9h-1l-.5-4.9-3.4 1.6.5-3.2-4-.8 2.2-1.8-2.6-2.9 3.9-.4-.9-3.8 3.2 1.4z"/></svg>',
@@ -1099,18 +1099,32 @@
   const BLOSSOM = '<svg viewBox="0 0 24 24"><g fill="currentColor"><ellipse cx="12" cy="6.6" rx="3.3" ry="4.6"/><ellipse cx="12" cy="6.6" rx="3.3" ry="4.6" transform="rotate(72 12 12)"/><ellipse cx="12" cy="6.6" rx="3.3" ry="4.6" transform="rotate(144 12 12)"/><ellipse cx="12" cy="6.6" rx="3.3" ry="4.6" transform="rotate(216 12 12)"/><ellipse cx="12" cy="6.6" rx="3.3" ry="4.6" transform="rotate(288 12 12)"/></g><circle cx="12" cy="12" r="2.1" fill="#fcd34d"/></svg>';
   const BAT_HALF = "M32 8.5L33.6 5.6 34.6 9.4C40 6.6 48 5.2 54 6.4 58 7.2 61.5 9.4 63.5 12.4 60 11.8 57.4 12.8 56.4 15.2 54 13.6 50.6 13.6 48.6 15.8 46.4 14.4 43.2 14.8 41.4 17.2 39.4 18 37.4 20 35.6 23.4 34.6 25.4 33.4 26.6 32 27Z";
   const BAT = '<svg viewBox="0 0 64 32"><g fill="currentColor"><path d="' + BAT_HALF + '"/><path d="' + BAT_HALF + '" transform="matrix(-1 0 0 1 64 0)"/></g></svg>';
+  // Christmas ornaments: [svg, glows?]. Colours come from --c (fixed colours inside keep them festive).
+  const ORNAMENTS = [
+    ['<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.8l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 16.9l-6.1 3.5 1.4-6.8-5.1-4.7 6.9-.8z"/></svg>', true],
+    ['<svg viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2M4 10.3l3.2-.6-1-3M20 13.7l-3.2.6 1 3M4 13.7l3.2.6-1 3M20 10.3l-3.2-.6 1-3"/></g></svg>', true],
+    ['<svg viewBox="0 0 24 24"><rect x="10" y="2.5" width="4" height="3" rx=".8" fill="#e5c158"/><path d="M12 2.5c-1.2-1.6-2.6-1-2.4.2" stroke="#e5c158" stroke-width="1" fill="none"/><circle cx="12" cy="14" r="8.5" fill="currentColor"/><path d="M4.2 12.5c2.6 1.6 5.2 1.6 7.8 0s5.2-1.6 7.8 0" stroke="rgba(255,255,255,.55)" stroke-width="1.3" fill="none"/><circle cx="9" cy="10.5" r="1.8" fill="rgba(255,255,255,.45)"/></svg>', false],
+    ['<svg viewBox="0 0 24 24"><path d="M15 22V7.5a3.5 3.5 0 0 0-7 0" stroke="#f8fafc" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M15 22V7.5a3.5 3.5 0 0 0-7 0" stroke="#e5484d" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-dasharray="2.2 2.4"/></svg>', false],
+    ['<svg viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="12.5" rx="1.5" fill="currentColor"/><rect x="2.5" y="6.5" width="19" height="4" rx="1" fill="currentColor"/><path d="M12 6.5v15M2.5 8.5h19" stroke="#f5c451" stroke-width="2"/><path d="M12 6.5c-2.6-3.6-6-2.6-4.4-.2M12 6.5c2.6-3.6 6-2.6 4.4-.2" stroke="#f5c451" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>', false],
+  ];
   const PALETTE = {
     leaves: { dark: ["#f59e0b", "#ea580c", "#c2410c", "#d97706", "#b91c1c", "#ca8a04"], light: ["#d97706", "#ea580c", "#c2410c", "#b45309", "#b91c1c"] },
     blossoms: { dark: ["#fbcfe8", "#f9a8d4", "#fce7f3", "#f472b6"], light: ["#f472b6", "#ec4899", "#f9a8d4", "#db2777"] },
     bats: { dark: ["#c4b5fd", "#a78bfa", "#ddd6fe"], light: ["#3b3054", "#4c3d6b", "#2e2640"] },
+    ornaments: { dark: ["#e5484d", "#f5c451", "#4ade80", "#f8fafc", "#60a5fa"], light: ["#c9302c", "#b7871d", "#15803d", "#2563eb"] },
   };
+  // "off:<year>" key of a season; the Christmas one (Dec – 6 Jan) belongs to December's year.
+  function seasonYear(name) {
+    const d = new Date();
+    return name === "ornaments" && d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear();
+  }
   function rand(min, max) { return min + Math.random() * (max - min); }
   function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
   function buildSeason(name) {
     const box = document.getElementById("efe-fx-" + name);
     if (!box || box.childElementCount) return;
     const small = window.innerWidth < 640;
-    const count = name === "bats" ? (small ? 4 : 7) : (small ? 9 : 16);
+    const count = name === "bats" ? (small ? 4 : 7) : name === "ornaments" ? (small ? 12 : 22) : (small ? 9 : 16);
     const html = [];
     for (let i = 0; i < count; i += 1) {
       const dark = pick(PALETTE[name].dark), light = pick(PALETTE[name].light);
@@ -1121,14 +1135,16 @@
           ";--flap:" + rand(.16, .26).toFixed(2) + "s;--c:" + dark + ";--cl:" + light;
         html.push('<span class="efe-fx-bat' + (i % 2 ? " rtl" : "") + '" style="' + style + '"><span>' + BAT + "</span></span>");
       } else {
-        const leaf = name === "leaves";
-        const size = leaf ? rand(15, 28) : rand(11, 19);
+        const leaf = name === "leaves", orn = name === "ornaments";
+        const shape = orn ? pick(ORNAMENTS) : null;
+        const size = leaf ? rand(15, 28) : orn ? rand(17, 30) : rand(11, 19);
         const style = "--x:" + rand(-2, 100).toFixed(1) + "vw;--y:" + rand(5, 90).toFixed(1) + "vh;--s:" + size.toFixed(0) +
           "px;--d:" + (leaf ? rand(11, 21) : rand(14, 26)).toFixed(1) + "s;--delay:" + (-rand(0, 26)).toFixed(1) +
           "s;--drift:" + rand(-14, 18).toFixed(1) + "vw;--amp:" + rand(10, 34).toFixed(0) + "px;--sw:" + rand(1.8, 3.6).toFixed(1) +
-          "s;--r0:" + rand(-70, -10).toFixed(0) + "deg;--r1:" + rand(20, 90).toFixed(0) + "deg;--o:" + rand(.6, .92).toFixed(2) +
-          ";--c:" + dark + ";--cl:" + light;
-        html.push('<span class="efe-fx-piece" style="' + style + '"><span>' + (leaf ? pick(LEAF) : BLOSSOM) + "</span></span>");
+          "s;--r0:" + (orn ? rand(-25, -5) : rand(-70, -10)).toFixed(0) + "deg;--r1:" + (orn ? rand(5, 25) : rand(20, 90)).toFixed(0) +
+          "deg;--o:" + rand(.6, .92).toFixed(2) + ";--c:" + dark + ";--cl:" + light;
+        const body = orn ? shape[0] : leaf ? pick(LEAF) : BLOSSOM;
+        html.push('<span class="efe-fx-piece' + (orn && shape[1] ? " glow" : "") + '" style="' + style + '"><span>' + body + "</span></span>");
       }
     }
     box.innerHTML = html.join("");
@@ -1142,7 +1158,11 @@
   const FX = ["rain", "stars", "fireflies", "aurora", "grain"];
   efe.fx = {
     names: FX.concat(["snow"], SEASONAL),
-    inSeason(name) { return (document.documentElement.getAttribute("data-season") || "").split(" ").indexOf(name) !== -1; },
+    inSeason(name) {
+      const root = document.documentElement;
+      if (name === "ornaments" && root.dataset.tone === "xmas") return true;
+      return (root.getAttribute("data-season") || "").split(" ").indexOf(name) !== -1;
+    },
     on(name) {
       const root = document.documentElement;
       if (name === "snow") return root.hasAttribute("data-snow") || (root.dataset.tone === "xmas" && !root.hasAttribute("data-xmas-off"));
@@ -1165,7 +1185,7 @@
         try {
           const prefs = JSON.parse(localStorage.getItem("efe-mevsim") || "{}") || {};
           // Off in its season: only until next year's season. On: all year.
-          if (on) prefs[name] = "on"; else prefs[name] = this.inSeason(name) ? "off:" + new Date().getFullYear() : "";
+          if (on) prefs[name] = "on"; else prefs[name] = this.inSeason(name) ? "off:" + seasonYear(name) : "";
           if (!prefs[name] || (on && this.inSeason(name))) delete prefs[name];
           localStorage.setItem("efe-mevsim", JSON.stringify(prefs));
         } catch (e) { /* private mode */ }
@@ -1179,6 +1199,17 @@
       window.dispatchEvent(new CustomEvent("efe-fx-changed", { detail: { name: name, on: !!on } }));
     },
   };
+
+  // The Christmas theme brings the ornaments along (unless they were switched off this season).
+  window.addEventListener("efe-theme-changed", () => {
+    const root = document.documentElement;
+    let pref = "";
+    try { pref = (JSON.parse(localStorage.getItem("efe-mevsim") || "{}") || {}).ornaments || ""; } catch (e) { /* ignore */ }
+    const on = pref === "on" || (pref !== "off:" + seasonYear("ornaments") && efe.fx.inSeason("ornaments"));
+    if (on === root.hasAttribute("data-fx-ornaments")) return;
+    if (on) { root.setAttribute("data-fx-ornaments", ""); buildSeason("ornaments"); } else root.removeAttribute("data-fx-ornaments");
+    window.dispatchEvent(new CustomEvent("efe-fx-changed", { detail: { name: "ornaments", on: on } }));
+  });
 
   // Grid density of the media lists: compact / comfortable (default) / gallery, kept in this browser.
   efe.gridDensity = {
@@ -1209,25 +1240,33 @@
     },
   };
 
-  // Christmas music box (Noel theme): two public-domain carols — Jingle Bells and We Wish You a
-  // Merry Christmas — synthesised with Web Audio (no files). Silent until the pill is pressed; "on"
-  // is kept in this browser and the song goes on from where it was on the next page.
+  // Christmas music (Noel theme): soft background carols — Silent Night, Jingle Bells and We Wish You a
+  // Merry Christmas (all public domain) — played by a small music box synthesised with Web Audio (no files).
+  // On by default in the Christmas theme, quietly; the pill (bottom right) and Preferences switch it off.
+  // Browsers allow sound only after a click or key press, so it starts with the first one; the song goes
+  // on from where it was on the next page.
   (function xmasMusic() {
     const button = document.getElementById("efe-xmas-music");
     if (!button) return;
     const root = document.documentElement;
-    const HZ = { G4: 392.0, A4: 440.0, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99,
-                 C3: 130.81, F3: 174.61, G3: 196.0, A3: 220.0, D3: 146.83, E3: 164.81 };
+    const HZ = { C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.0, A4: 440.0, B4: 493.88,
+                 C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99,
+                 C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.0, A3: 220.0 };
     const SONGS = [
-      { beat: 0.34, bar: 4, sleigh: true, // Jingle Bells (refrain)
+      { beat: 0.32, bar: 6, lead: 0, sleigh: false, // Silent Night (6/8, in eighths)
+        melody: "G4 1.5 A4 .5 G4 1 E4 3 G4 1.5 A4 .5 G4 1 E4 3 D5 2 D5 1 B4 3 C5 2 C5 1 G4 3 " +
+                "A4 2 A4 1 C5 1.5 B4 .5 A4 1 G4 1.5 A4 .5 G4 1 E4 3 A4 2 A4 1 C5 1.5 B4 .5 A4 1 G4 1.5 A4 .5 G4 1 E4 3 " +
+                "D5 2 D5 1 F5 1.5 D5 .5 B4 1 C5 3 E5 3 C5 1.5 G4 .5 E4 1 G4 1.5 F4 .5 D4 1 C4 6 - 6",
+        bass: "C3 C3 G3 C3 F3 C3 F3 C3 G3 C3 G3 C3" },
+      { beat: 0.4, bar: 4, lead: 0, sleigh: true, // Jingle Bells (refrain), unhurried
         melody: "E5 1 E5 1 E5 2 E5 1 E5 1 E5 2 E5 1 G5 1 C5 1.5 D5 .5 E5 4 F5 1 F5 1 F5 1.5 F5 .5 F5 1 E5 1 E5 1 E5 .5 E5 .5 " +
                 "E5 1 D5 1 D5 1 E5 1 D5 2 G5 2 E5 1 E5 1 E5 2 E5 1 E5 1 E5 2 E5 1 G5 1 C5 1.5 D5 .5 E5 4 " +
                 "F5 1 F5 1 F5 1.5 F5 .5 F5 1 E5 1 E5 1 E5 .5 E5 .5 G5 1 G5 1 F5 1 D5 1 C5 4 - 4",
-        bass: "C3 C3 C3 C3 F3 C3 G3 G3 C3 C3 C3 C3 F3 C3 G3 C3", lead: 0 },
-      { beat: 0.4, bar: 3, sleigh: false, // We Wish You a Merry Christmas
+        bass: "C3 C3 C3 C3 F3 C3 G3 G3 C3 C3 C3 C3 F3 C3 G3 C3" },
+      { beat: 0.46, bar: 3, lead: 1, sleigh: false, // We Wish You a Merry Christmas
         melody: "G4 1 C5 1 C5 .5 D5 .5 C5 .5 B4 .5 A4 1 A4 1 A4 1 D5 1 D5 .5 E5 .5 D5 .5 C5 .5 B4 1 G4 1 " +
-                "G4 1 E5 1 E5 .5 F5 .5 E5 .5 D5 .5 C5 1 A4 1 G4 .5 G4 .5 A4 1 D5 1 B4 1 C5 3 - 3",
-        bass: "C3 F3 D3 G3 E3 A3 G3 C3", lead: 1 },
+                "G4 1 E5 1 E5 .5 F5 .5 E5 .5 D5 .5 C5 1 A4 1 G4 .5 G4 .5 A4 1 D5 1 B4 1 C5 3 - 6",
+        bass: "C3 F3 D3 G3 E3 A3 G3 C3" },
     ];
 
     // One loop: every note as { t (seconds), f, d, kind }.
@@ -1243,7 +1282,7 @@
       }
       song.bass.split(" ").forEach((note, bar) => {
         const start = song.lead + bar * song.bar;
-        events.push({ t: offset + start * song.beat, f: HZ[note], d: song.bar * song.beat, kind: "bass" });
+        events.push({ t: offset + start * song.beat, f: HZ[note], d: song.bar * song.beat, kind: "pad" });
       });
       if (song.sleigh) {
         for (let b = 1; b < beats - 4; b += 2) events.push({ t: offset + b * song.beat, kind: "sleigh" });
@@ -1255,12 +1294,13 @@
     let ctx = null, out = null, noise = null, startAt = 0, scheduled = 0, timer = null, playing = false;
     const KEY = "efe-xmas-music", POS = "efe-xmas-music-pos";
 
-    function wanted() { try { return localStorage.getItem(KEY) === "on"; } catch (e) { return false; } }
-    function remember(on) { try { if (on) localStorage.setItem(KEY, "on"); else localStorage.removeItem(KEY); } catch (e) { /* private mode */ } }
+    function wanted() { try { return localStorage.getItem(KEY) !== "off"; } catch (e) { return true; } }
+    function remember(on) { try { localStorage.setItem(KEY, on ? "on" : "off"); } catch (e) { /* private mode */ } }
     function isXmas() { return root.dataset.tone === "xmas"; }
+    // Background level: well under the interface sounds, follows the main volume (0 = silent).
     function level() {
       const v = parseInt(root.dataset.volume || "60", 10);
-      return Math.max(0, Math.min(1, (isNaN(v) ? 60 : v) / 100)) * 0.32 + 0.0001;
+      return Math.max(0, Math.min(1, (isNaN(v) ? 60 : v) / 100)) * 0.2 + 0.0001;
     }
 
     function setup() {
@@ -1271,47 +1311,55 @@
       out = ctx.createGain();
       out.gain.value = level();
       const warm = ctx.createBiquadFilter();
-      warm.type = "lowpass"; warm.frequency.value = 5200;
+      warm.type = "lowpass"; warm.frequency.value = 3800;
       out.connect(warm); warm.connect(ctx.destination);
+      // A soft echo for a bit of room.
+      const echo = ctx.createDelay(1); echo.delayTime.value = 0.29;
+      const feedback = ctx.createGain(); feedback.gain.value = 0.28;
+      const wet = ctx.createGain(); wet.gain.value = 0.22;
+      out.connect(echo); echo.connect(feedback); feedback.connect(echo); echo.connect(wet); wet.connect(warm);
       noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.25), ctx.sampleRate);
       const data = noise.getChannelData(0);
       for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
       return ctx;
     }
 
-    function envelope(time, peak, length) {
+    function envelope(time, peak, attack, length) {
       const g = ctx.createGain();
       g.gain.setValueAtTime(0.0001, time);
-      g.gain.exponentialRampToValueAtTime(peak, time + 0.008);
+      g.gain.exponentialRampToValueAtTime(peak, time + attack);
       g.gain.exponentialRampToValueAtTime(0.0001, time + length);
       g.connect(out);
       return g;
     }
 
     function play(e, time) {
-      if (e.kind === "bell") { // music box: a sine plus two quickly fading overtones
-        [[1, 0.5], [2, 0.16], [3.01, 0.06]].forEach(([mult, gain]) => {
-          const length = Math.max(0.45, e.d * 1.8) / mult;
+      if (e.kind === "bell") { // music box: a sine plus two soft, quickly fading overtones
+        [[1, 0.42, 0.012], [2, 0.1, 0.006], [3.01, 0.035, 0.004]].forEach(([mult, gain, attack]) => {
+          const length = Math.max(0.6, e.d * 2) / mult;
           const o = ctx.createOscillator();
           o.type = "sine"; o.frequency.value = e.f * mult;
-          o.connect(envelope(time, gain, length)); o.start(time); o.stop(time + length + 0.05);
+          o.connect(envelope(time, gain, attack, length)); o.start(time); o.stop(time + length + 0.05);
         });
-      } else if (e.kind === "bass") {
-        const o = ctx.createOscillator();
-        o.type = "triangle"; o.frequency.value = e.f;
-        o.connect(envelope(time, 0.22, Math.min(1.4, e.d))); o.start(time); o.stop(time + e.d + 0.05);
+      } else if (e.kind === "pad") { // warm, slow-swelling chord root and fifth underneath
+        [[1, 0.14], [1.5, 0.06], [2, 0.05]].forEach(([mult, gain]) => {
+          const o = ctx.createOscillator();
+          o.type = "sine"; o.frequency.value = e.f * mult;
+          o.connect(envelope(time, gain, Math.min(0.35, e.d / 4), e.d * 0.98)); o.start(time); o.stop(time + e.d + 0.05);
+        });
       } else if (e.kind === "sleigh") {
         const src = ctx.createBufferSource();
         src.buffer = noise;
         const high = ctx.createBiquadFilter();
-        high.type = "highpass"; high.frequency.value = 7000;
-        src.connect(high); high.connect(envelope(time, 0.05, 0.16)); src.start(time); src.stop(time + 0.2);
+        high.type = "highpass"; high.frequency.value = 7500;
+        src.connect(high); high.connect(envelope(time, 0.025, 0.004, 0.14)); src.start(time); src.stop(time + 0.2);
       }
     }
 
     function tick() {
       if (!ctx) return;
-      out.gain.setTargetAtTime(level(), ctx.currentTime, 0.1);
+      const video = document.querySelector('iframe[src*="youtube"], video');
+      out.gain.setTargetAtTime(video ? 0.0001 : level(), ctx.currentTime, video ? 0.15 : 0.6);
       const horizon = ctx.currentTime - startAt + 0.5;
       for (let k = Math.floor(scheduled / LOOP); k <= Math.floor(horizon / LOOP); k++) {
         events.forEach((e) => {
@@ -1345,23 +1393,26 @@
         playing = true;
         startAt = ctx.currentTime + 0.05 - savedPosition();
         scheduled = ctx.currentTime + 0.05 - startAt;
+        out.gain.setValueAtTime(0.0001, ctx.currentTime);
+        out.gain.setTargetAtTime(level(), ctx.currentTime, 0.6); // fade in
         tick();
         timer = window.setInterval(tick, 120);
         render();
       };
       if (ctx.state === "running") begin();
-      else ctx.resume().then(() => { if (ctx.state === "running") begin(); }).catch(() => {});
+      else ctx.resume().then(() => { if (ctx === mine && ctx.state === "running") begin(); }).catch(() => {});
     }
 
     function stop() {
+      if (ctx && !playing) { ctx.close().catch(() => {}); ctx = null; out = null; render(); return; }
       if (!playing) return;
       savePosition();
       playing = false;
       window.clearInterval(timer);
       out.gain.cancelScheduledValues(ctx.currentTime);
-      out.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.08);
+      out.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.15);
       const old = ctx;
-      window.setTimeout(() => { old.close().catch(() => {}); }, 400);
+      window.setTimeout(() => { old.close().catch(() => {}); }, 700);
       ctx = null; out = null;
       render();
     }
@@ -1380,34 +1431,44 @@
 
     function render() {
       button.classList.toggle("is-playing", playing);
+      button.classList.toggle("is-off", !wanted());
       button.querySelector(".note").textContent = playing ? "♫" : "♪";
       button.querySelector(".label").textContent = countdown();
-      const title = playing ? "Noel şarkısını durdur" : "Noel şarkısı çal (Jingle Bells, We Wish You a Merry Christmas)";
+      const title = !wanted() ? "Noel müziğini aç" : playing ? "Noel müziğini kapat" : "Noel müziği ilk tıklamada başlar · kapatmak için bas";
       button.title = title;
       button.setAttribute("aria-label", title);
-      button.setAttribute("aria-pressed", playing ? "true" : "false");
+      button.setAttribute("aria-pressed", wanted() ? "true" : "false");
     }
 
-    button.addEventListener("click", () => {
-      if (playing) { remember(false); stop(); } else { remember(true); start(); }
-    });
+    function set(on) {
+      remember(on);
+      if (on) arm(); else stop();
+      render();
+      window.dispatchEvent(new CustomEvent("efe-xmas-music-changed", { detail: { on: !!on } }));
+    }
+    efe.xmasMusic = { on: wanted, playing: () => playing, set };
 
-    // Remembered "on": browsers start sound only after a click or key press on the page.
-    function startOnGesture() {
-      const EVENTS = ["pointerdown", "touchend", "click", "keydown"];
-      const done = () => EVENTS.forEach((name) => document.removeEventListener(name, go, true));
-      // Stay until the sound has really started (some taps and keys do not count as permission).
+    button.addEventListener("click", () => set(!wanted()));
+
+    // Browsers start sound only after a click or key press: wait for one that really unlocks it.
+    const EVENTS = ["pointerdown", "touchend", "click", "keydown"];
+    let waiting = false;
+    function waitForGesture() {
+      if (waiting) return;
+      waiting = true;
+      const done = () => { waiting = false; EVENTS.forEach((name) => document.removeEventListener(name, go, true)); };
       const go = (event) => {
         if (event && event.target && event.target.closest && event.target.closest("#efe-xmas-music")) return;
-        if (!wanted() || playing) { done(); return; }
+        if (!wanted() || !isXmas() || playing) { done(); return; }
         start();
         if (playing) done();
       };
       EVENTS.forEach((name) => document.addEventListener(name, go, true));
     }
-    if (wanted() && isXmas()) { start(); startOnGesture(); }
+    function arm() { if (wanted() && isXmas()) { start(); if (!playing) waitForGesture(); } }
+    arm();
 
-    window.addEventListener("efe-theme-changed", () => { if (!isXmas()) stop(); else if (wanted()) start(); render(); });
+    window.addEventListener("efe-theme-changed", () => { if (!isXmas()) stop(); else arm(); render(); });
     window.addEventListener("pagehide", savePosition);
     document.addEventListener("visibilitychange", () => {
       if (!ctx) return;

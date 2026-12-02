@@ -188,7 +188,11 @@ class SeasonTagTests(TestCase):
         self.assertEqual(efe_season(date(2026, 10, 31)), "leaves bats")
         self.assertEqual(efe_season(date(2026, 4, 10)), "blossoms")
         self.assertEqual(efe_season(date(2026, 7, 1)), "")
-        self.assertEqual(efe_season(date(2026, 12, 1)), "")
+        self.assertEqual(efe_season(date(2026, 11, 30)), "leaves")
+        self.assertEqual(efe_season(date(2026, 12, 1)), "ornaments")
+        self.assertEqual(efe_season(date(2026, 12, 31)), "ornaments")
+        self.assertEqual(efe_season(date(2027, 1, 6)), "ornaments")
+        self.assertEqual(efe_season(date(2027, 1, 7)), "")
 
 
 class PosterDownloadTests(TestCase):

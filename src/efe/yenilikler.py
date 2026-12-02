@@ -13,6 +13,16 @@ SHOW_DAYS = 21
 
 ENTRIES = [
     {
+        "id": "2026-12-02b-1.0.5",
+        "surum": "1.0.5",
+        "date": date(2026, 12, 2),
+        "title": "efeTrack 1.0.5: Noel müziği ve Noel süsleri",
+        "items": [
+            ("🎵", "Noel temasında arka planda kısık sesle Noel müziği çalar: Sessiz Gece, Jingle Bells ve We Wish You a Merry Christmas, müzik kutusu sesiyle. Tarayıcıda ilk tıklamada başlar, Mac uygulamasında hemen. Sağ alttaki düğmeden ya da Tercihler → Ortam efektleri → Noel müziği'nden kapatabilirsin."),
+            ("🎄", "Yeni efekt: Noel süsleri. Ekranda yıldızlar, kar kristalleri, süs topları, baston şekerler ve hediyeler süzülür. 1 Aralık – 6 Ocak arası ve Noel temasında kendiliğinden açılır; Tercihler → Ortam efektleri'nden açıp kapatabilirsin."),
+        ],
+    },
+    {
         "id": "2026-12-02-1.0.4",
         "surum": "1.0.4",
         "date": date(2026, 12, 2),

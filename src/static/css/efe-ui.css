@@ -268,6 +268,8 @@ html[data-tone="xmas"] #efe-xmas-music {
 }
 html[data-tone="xmas"] #efe-xmas-music:hover { transform: translateY(-1px); }
 #efe-xmas-music .note { display: inline-block; color: #f5c451; width: 1em; text-align: center; }
+#efe-xmas-music.is-off { opacity: .6; }
+#efe-xmas-music.is-off .note { color: #9ca3af; text-decoration: line-through; }
 #efe-xmas-music.is-playing .note { animation: efe-xmas-bob 0.8s ease-in-out infinite; }
 @keyframes efe-xmas-bob { 0%, 100% { transform: translateY(0) rotate(-8deg); } 50% { transform: translateY(-3px) rotate(8deg); } }
 @media (prefers-reduced-motion: reduce) { #efe-xmas-music.is-playing .note { animation: none; } }
@@ -746,7 +748,8 @@ html.light #efe-fx-grain::before { opacity: .18; }
    efe-ui.js, each with its own speed/drift/sway in custom properties. Only transform animates. */
 html[data-fx-leaves] #efe-fx-leaves,
 html[data-fx-blossoms] #efe-fx-blossoms,
-html[data-fx-bats] #efe-fx-bats { display: block; }
+html[data-fx-bats] #efe-fx-bats,
+html[data-fx-ornaments] #efe-fx-ornaments { display: block; }
 .efe-fx-season { z-index: 35; }
 .efe-fx-piece { position: absolute; top: -8vh; left: var(--x); width: var(--s); height: var(--s); color: var(--c); opacity: var(--o);
   will-change: transform; animation: efe-piece-fall var(--d) linear var(--delay) infinite; }
@@ -754,6 +757,11 @@ html[data-fx-bats] #efe-fx-bats { display: block; }
   animation: efe-piece-sway var(--sw) ease-in-out var(--delay) infinite alternate; }
 .efe-fx-piece svg, .efe-fx-bat svg { display: block; width: 100%; height: 100%; overflow: visible; }
 #efe-fx-leaves .efe-fx-piece svg { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .25)); }
+/* Christmas ornaments: stars and snow crystals glow a little and twinkle; baubles, canes and gifts just fall. */
+#efe-fx-ornaments .efe-fx-piece svg { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .3)); }
+#efe-fx-ornaments .efe-fx-piece.glow svg { filter: drop-shadow(0 0 4px currentColor); animation: efe-orn-twinkle 2.2s ease-in-out var(--delay) infinite alternate; }
+@keyframes efe-orn-twinkle { from { opacity: 1; } to { opacity: .45; } }
+html.light #efe-fx-ornaments .efe-fx-piece.glow svg { filter: drop-shadow(0 0 2px rgba(0, 0, 0, .25)); }
 @keyframes efe-piece-fall { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--drift), 118vh, 0); } }
 @keyframes efe-piece-sway { from { transform: translateX(calc(var(--amp) * -1)) rotate(var(--r0)); } to { transform: translateX(var(--amp)) rotate(var(--r1)); } }
 .efe-fx-bat { position: absolute; left: 0; top: var(--y); width: var(--s); height: calc(var(--s) / 2); color: var(--c); opacity: var(--o);
@@ -770,7 +778,7 @@ html.light .efe-fx-piece, html.light .efe-fx-bat { color: var(--cl); }
 html.light #efe-fx-blossoms .efe-fx-piece { opacity: calc(var(--o) * .85); }
 @media (prefers-reduced-motion: reduce) {
   /* Still: the pieces rest where they are, no motion at all. */
-  .efe-fx-piece, .efe-fx-piece > span, .efe-fx-bat, .efe-fx-bat > span, .efe-fx-bat svg { animation: none !important; }
+  .efe-fx-piece, .efe-fx-piece > span, .efe-fx-piece svg, .efe-fx-bat, .efe-fx-bat > span, .efe-fx-bat svg { animation: none !important; }
   .efe-fx-piece { top: var(--y); }
   .efe-fx-bat { left: var(--x); }
 }

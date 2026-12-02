@@ -213,6 +213,8 @@ SEASONS = (
     ("blossoms", (3, 20), (5, 31)),   # spring
     ("leaves", (9, 22), (11, 30)),    # autumn
     ("bats", (10, 24), (11, 1)),      # Halloween week
+    ("ornaments", (12, 1), (12, 31)), # Christmas / New Year …
+    ("ornaments", (1, 1), (1, 6)),    # … until 6 January
 )
 
 
