@@ -1242,9 +1242,9 @@
 
   // Home page suggestions bar: can be hidden (× on the bar) and shown again from the preferences.
   efe.oneriler = {
-    on() { try { return localStorage.getItem("efe-oneriler") !== "off"; } catch (e) { return true; } },
+    on() { try { return localStorage.getItem("efe-oneriler-goster") !== "off"; } catch (e) { return true; } },
     set(on) {
-      try { localStorage.setItem("efe-oneriler", on ? "on" : "off"); } catch (e) { /* private mode */ }
+      try { localStorage.setItem("efe-oneriler-goster", on ? "on" : "off"); } catch (e) { /* private mode */ }
       if (efe.sound) efe.sound.play(on ? "switch" : "remove");
       window.dispatchEvent(new CustomEvent("efe-oneriler-changed", { detail: { on: !!on } }));
     },
