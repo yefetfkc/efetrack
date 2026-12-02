@@ -240,7 +240,14 @@ html.efe-mac:not(.efe-fullscreen)[data-tone="xmas"] #efe-xmas-lights { left: 84p
 @media print { #efe-xmas-lights, #efe-xmas-music { display: none !important; } }
 
 /* Santa hat on the sidebar logo */
-html[data-tone="xmas"] .efe-sidebar-head a { position: relative; }
+html[data-tone="xmas"] .efe-sidebar-head a, html[data-tone="xmas"] .efe-topnav-mark { position: relative; }
+/* Mac app, sidebar collapsed: the window buttons sit where the logo was, so the hat moves to the small "e"
+   in the top bar. */
+html.efe-mac:not(.efe-fullscreen)[data-sidebar="collapsed"] .efe-sidebar-head a::before { display: none; }
+html[data-tone="xmas"] .efe-topnav-mark::before {
+  content: ""; position: absolute; left: 1px; top: -1px; width: 17px; height: 14px; z-index: 2; pointer-events: none; transform: rotate(-18deg);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20'%3E%3Cpath d='M3 15 C5 6 11 1 17 3 C20 4 21 8 22 11 L18 9 C16 8 14 9 13 15 Z' fill='%23d62f35'/%3E%3Crect x='1' y='13.5' width='15' height='5' rx='2.5' fill='%23f8fafc'/%3E%3Ccircle cx='21.5' cy='11.5' r='2.4' fill='%23f8fafc'/%3E%3C/svg%3E") no-repeat center / contain;
+}
 html[data-tone="xmas"] .efe-sidebar-head a::before {
   content: ""; position: absolute; left: -9px; top: -11px; width: 24px; height: 20px; z-index: 2; pointer-events: none;
   transform: rotate(-18deg);
@@ -452,7 +459,9 @@ html.light .efe-palette-backdrop { background: rgb(15 23 42 / .18); }
    buttons cover the logo, the small "e" that opens the sidebar again). */
 .efe-topnav { display: none; }
 @media (min-width: 1024px) {
-  html[data-sidebar="collapsed"] .efe-topnav { display: flex; align-items: center; gap: 4px; position: absolute; left: 12px; top: 0; bottom: 0; z-index: 1; }
+  html[data-sidebar="collapsed"] .efe-topnav { display: flex; align-items: center; gap: 4px; position: absolute; left: 16px; top: 0; bottom: 0; z-index: 1; }
+  /* Mac app: a little wider collapsed sidebar, so the three window buttons sit in it with even margins */
+  html.efe-mac:not(.efe-fullscreen)[data-sidebar="collapsed"] aside.efe-sidebar { width: 5.875rem; }
   html[data-sidebar="collapsed"] .efe-topnav .efe-history { margin: 0; }
 }
 .efe-topnav-mark { display: none; align-items: center; justify-content: center; width: 30px; height: 30px; border: 0; border-radius: 8px;

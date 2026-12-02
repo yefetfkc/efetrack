@@ -403,15 +403,7 @@
                 {% url 'integrations' as integrations_url %}
                 {% url 'import_data' as import_url %}
                 {% url 'export_data' as export_url %}
-                <button type="button"
-                        data-efe-sidebar-toggle
-                        data-efe-silent
-                        title="{% trans 'Collapse sidebar' %}"
-                        class="efe-sidebar-toggle w-full items-center space-x-3 px-4 py-2 rounded-md text-gray-400 hover:bg-ef-chrome-hover hover:text-ef-fg transition-colors duration-200 text-sm cursor-pointer">
-                  <svg class="efe-when-open w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 10l-2 2 2 2"/></svg>
-                  <svg class="efe-when-collapsed w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M13 10l2 2-2 2"/></svg>
-                  <span>{% trans "Collapse sidebar" %}</span>
-                </button>
+                {# The logo collapses / expands the sidebar now; the separate button was removed. #}
                 {# efeTrack: status panel #}
                 {% url 'efe_status' as status_url %}
                 <a href="{{ status_url }}"
