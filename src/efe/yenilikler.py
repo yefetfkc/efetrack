@@ -13,6 +13,15 @@ SHOW_DAYS = 21
 
 ENTRIES = [
     {
+        "id": "2026-12-02d-1.0.7",
+        "surum": "1.0.7",
+        "date": date(2026, 12, 2),
+        "title": "efeTrack 1.0.7: müzik kapalıyken daha az yük",
+        "items": [
+            ("🔋", "Noel müziği durdurulunca ses sistemini tamamen bırakıyor: sessizlik çalmıyor, işlemciyi ve pili boşuna yormuyor. Yeniden çalınca kaldığı yerden sürüyor."),
+        ],
+    },
+    {
         "id": "2026-12-02c-1.0.6",
         "surum": "1.0.6",
         "date": date(2026, 12, 2),

@@ -70,6 +70,7 @@
     let playing = false, track = 0, trackStart = 0, cursor = 0, timer = null;
     let volume = typeof opts.volume === "number" ? opts.volume : 0.35;
     let ducked = false;
+    let idleTimer = null;
     let paused = { track: 0, t: 0 };
 
     function emit() { if (opts.onChange) try { opts.onChange(state()); } catch (e) { /* ignore */ } }
@@ -180,6 +181,7 @@
     }
 
     function play() {
+      clearTimeout(idleTimer);
       if (playing) return Promise.resolve(true);
       if (!setup()) return Promise.resolve(false);
       const go = () => {
@@ -202,6 +204,11 @@
       master.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.12);
       const old = bus; bus = null;
       setTimeout(() => { try { if (old) old.disconnect(); } catch (e) { /* ignore */ } }, 600);
+      // After the fade, let go of the sound hardware entirely: a paused player plays no silence
+      // (no CPU, the speakers can sleep). play() takes it back.
+      clearTimeout(idleTimer);
+      const mine = ctx;
+      idleTimer = setTimeout(() => { if (!playing && mine.state === "running") mine.suspend().catch(() => {}); }, 700);
       emit();
     }
 
