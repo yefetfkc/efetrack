@@ -1240,6 +1240,29 @@
     },
   };
 
+  // Back / forward buttons next to the logo. The Navigation API (where available) says whether there is
+  // somewhere to go; otherwise both stay enabled.
+  (function historyButtons() {
+    const back = document.querySelector('[data-efe-history="back"]');
+    const forward = document.querySelector('[data-efe-history="forward"]');
+    if (!back || !forward) return;
+    const nav = window.navigation;
+    function refresh() {
+      // Worked out from the entry list: WebKit's canGoForward can stay false after going back.
+      const cur = nav && nav.currentEntry, list = cur && nav.entries ? nav.entries() : null;
+      const canBack = list ? cur.index > 0 : history.length > 1;
+      const canForward = list ? cur.index < list.length - 1 : true;
+      back.setAttribute("aria-disabled", canBack ? "false" : "true");
+      forward.setAttribute("aria-disabled", canForward ? "false" : "true");
+    }
+    back.addEventListener("click", () => { if (back.getAttribute("aria-disabled") !== "true") history.back(); });
+    forward.addEventListener("click", () => { if (forward.getAttribute("aria-disabled") !== "true") history.forward(); });
+    if (nav && nav.addEventListener) nav.addEventListener("currententrychange", refresh);
+    window.addEventListener("pageshow", () => { refresh(); setTimeout(refresh, 300); });
+    window.addEventListener("popstate", refresh);
+    refresh();
+  })();
+
   // Background music controls. The music itself is efe-noel-muzik.js (stations: Noel, Lo-fi, Piyano,
   // Yağmur). It does not depend on the theme: a chosen station plays in every theme; with nothing chosen the
   // Noel theme plays the carols. In browsers it runs in this page and goes on from where the previous page

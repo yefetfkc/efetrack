@@ -189,6 +189,10 @@
               <img src="{% static 'img/brand/efetrack-logo-light.svg' %}" alt="efeTrack" class="ef-only-light h-7 w-auto group-hover:scale-[1.03] transition-transform">
               <img src="{% static 'img/brand/efetrack-mark.svg' %}" alt="" class="efe-sidebar-mark">
             </a>
+            <div class="efe-history" role="group" aria-label="Gezinme">
+              <button type="button" data-efe-history="back" aria-label="Geri" title="Geri (⌘[)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button>
+              <button type="button" data-efe-history="forward" aria-label="İleri" title="İleri (⌘])"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
+            </div>
           </div>
           <nav class="p-4 border-t border-ef-line flex-1 overflow-y-auto">
             {% block sidebar_own_media %}

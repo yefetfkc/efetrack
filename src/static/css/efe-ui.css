@@ -439,6 +439,15 @@ html.light .efe-palette-backdrop { background: rgb(15 23 42 / .18); }
 /* ------------------------------------------------------------------ */
 /* Sidebar: collapse to icons (wide windows only)                     */
 /* ------------------------------------------------------------------ */
+/* Back / forward next to the logo: two quiet chevrons, dimmed when there is nowhere to go. */
+.efe-history { display: flex; align-items: center; gap: 2px; margin-left: auto; margin-right: -10px; }
+.efe-history button { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border: 0;
+  border-radius: 7px; background: transparent; color: var(--ef-fg); opacity: .55; cursor: pointer; transition: opacity .15s, background .15s; }
+.efe-history button:hover { opacity: 1; background: var(--ef-chrome-hover, rgba(127,127,127,.14)); }
+.efe-history button:active { transform: scale(.92); }
+.efe-history button[aria-disabled="true"] { opacity: .2; cursor: default; background: transparent; }
+.efe-history svg { width: 15px; height: 15px; }
+@media (min-width: 1024px) { html[data-sidebar="collapsed"] .efe-history { display: none; } }
 .efe-sidebar-mark { display: none; }
 .efe-sidebar-toggle .efe-when-collapsed { display: none; }
 @media (min-width: 1024px) {
