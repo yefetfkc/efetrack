@@ -19,8 +19,8 @@
     {% for entry in entries %}
       <a href="{{ entry.url }}" class="efe-oneri group" title="{{ entry.title }}">
         <span class="efe-oneri-poster"><img alt="" src="{{ IMG_NONE }}" data-src="{{ entry.image }}" class="lazyload"></span>
-        <span class="block text-sm font-semibold text-ef-fg line-clamp-1 mt-1.5">{{ entry.title }}</span>
-        <span class="block text-xs text-gray-400 line-clamp-1">{{ entry.reason }}</span>
+        <span class="efe-oneri-line text-sm font-semibold text-ef-fg mt-1.5">{{ entry.title }}</span>
+        <span class="efe-oneri-line text-xs text-gray-400">{{ entry.reason }}</span>
       </a>
     {% endfor %}
   </div>

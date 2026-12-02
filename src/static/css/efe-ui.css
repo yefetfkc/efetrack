@@ -467,6 +467,7 @@ html.light .efe-palette-backdrop { background: rgb(15 23 42 / .18); }
 .efe-oneri-poster { display: block; aspect-ratio: 2 / 3; border-radius: .5rem; overflow: hidden; background: var(--ef-raised, rgba(127,127,127,.1)); }
 .efe-oneri-poster img { width: 100%; height: 100%; object-fit: cover; transition: transform .25s ease; }
 .efe-oneri:hover .efe-oneri-poster img { transform: scale(1.04); }
+.efe-oneri-line { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .efe-topnav { display: none; }
 @media (min-width: 1024px) {
   html[data-sidebar="collapsed"] .efe-topnav { display: flex; align-items: center; gap: 4px; position: absolute; left: 16px; top: 0; bottom: 0; z-index: 1; }
