@@ -79,7 +79,7 @@ def build(user):
                 "image": rec["image"],
                 "url": media_url(rec),
                 "kind": "Film" if kind == MediaTypes.MOVIE.value else "Dizi",
-                "reason": f"{title} sevdiysen",
+                "reason": f"{title} gibi",
             })
         per_seed.append(found[:6])
     # Take turns between the favourites, so the bar is not all about one title.
