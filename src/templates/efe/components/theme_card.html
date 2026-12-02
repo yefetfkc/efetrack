@@ -1,4 +1,4 @@
-{# efeTrack theme picker card. Params: id, name, sub, side, body, accent, bar, split (optional) #}
+{# efeTrack theme picker card. Params: id, name, sub, side, body, accent, bar, split / star (optional) #}
 <button type="button"
         role="radio"
         class="efe-theme-card text-left"
@@ -18,6 +18,7 @@
       <s style="background: {{ bar }}"></s>
       <u><em style="background: {{ bar }}; opacity:.45"></em><em style="background: {{ bar }}; opacity:.45"></em><em style="background: {{ bar }}; opacity:.45"></em></u>
     </span>
+    {% if star %}<span class="efe-xmas-star" aria-hidden="true">★</span>{% endif %}
   </span>
   <span class="block px-1 pt-2 pb-0.5 min-w-0">
     <span class="block text-sm font-medium text-ef-fg truncate">{{ name }}</span>

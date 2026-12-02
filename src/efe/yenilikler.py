@@ -13,6 +13,17 @@ SHOW_DAYS = 21
 
 ENTRIES = [
     {
+        "id": "2026-12-02-1.0.4",
+        "surum": "1.0.4",
+        "date": date(2026, 12, 2),
+        "title": "efeTrack 1.0.4: Noel teması ve terminal yazı tipi",
+        "items": [
+            ("🎄", "Noel teması: çam yeşili zemin, kırmızı ve altın vurgular, kar, sayfanın üstünde yanıp sönen ışıklar, logoda Noel Baba şapkası ve baston şekeri ilerleme çubukları. Tercihler → Görünüm → Noel."),
+            ("🎵", "Noel temasında sağ alttaki düğme Noel'e kaç gün kaldığını gösterir; basınca müzik kutusundan Jingle Bells ve We Wish You a Merry Christmas çalar. Sayfa değişince kaldığı yerden devam eder."),
+            ("⌨️", "Yeni yazı tipi: JetBrains Mono, terminal havasında. Tercihler → Görünüm → Yazı tipi."),
+        ],
+    },
+    {
         "id": "2026-11-30-1.0.3",
         "surum": "1.0.3",
         "date": date(2026, 11, 30),

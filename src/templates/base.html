@@ -52,8 +52,8 @@
         try {
           var tone = root.dataset.tone || localStorage.getItem('efe-tone') || '';
           var font = root.dataset.font || localStorage.getItem('efe-font') || '';
-          if (/^(red|purple|blue|oled)$/.test(tone)) root.dataset.tone = tone; else delete root.dataset.tone;
-          if (/^(inter|jakarta|manrope|nunito|figtree)$/.test(font)) root.dataset.font = font; else delete root.dataset.font;
+          if (/^(red|purple|blue|oled|xmas)$/.test(tone)) root.dataset.tone = tone; else delete root.dataset.tone;
+          if (/^(inter|jakarta|manrope|nunito|figtree|mono)$/.test(font)) root.dataset.font = font; else delete root.dataset.font;
           var accent = root.dataset.accent || localStorage.getItem('efe-accent') || '';
           if (/^(indigo|blue|purple|pink|red|orange|amber|green|teal|graphite)$/.test(accent)) root.dataset.accent = accent; else delete root.dataset.accent;
           if ((root.dataset.sidebar || localStorage.getItem('efe-sidebar')) === 'collapsed') root.dataset.sidebar = 'collapsed'; else delete root.dataset.sidebar;
@@ -130,6 +130,8 @@
 
   <body>
     <div id="efe-snow" aria-hidden="true"></div>
+    <div id="efe-xmas-lights" aria-hidden="true"></div>
+    <button type="button" id="efe-xmas-music" data-efe-silent aria-label="Noel şarkısı"><span class="note" aria-hidden="true">♪</span><span class="label">Noel</span></button>
     <div id="efe-fx-aurora" class="efe-fx" aria-hidden="true"></div>
     <div id="efe-fx-stars" class="efe-fx" aria-hidden="true"></div>
     <div id="efe-fx-rain" class="efe-fx" aria-hidden="true"></div>

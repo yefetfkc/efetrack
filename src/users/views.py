@@ -286,6 +286,7 @@ def preferences(request):
                     ("manrope", "Manrope"),
                     ("nunito", "Nunito"),
                     ("figtree", "Figtree"),
+                    ("mono", "JetBrains Mono"),
                 ],
                 "efe_sound_packs": [
                     ("soft", _("Soft"), _("Gentle clicks and chimes")),

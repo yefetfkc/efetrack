@@ -46,8 +46,8 @@
   /* colour tone and a font (saved in this browser / the Mac app).      */
   /* ------------------------------------------------------------------ */
   const THEMES = ["dark", "light", "system"];
-  const TONES = ["red", "purple", "blue", "oled"];
-  const FONTS = ["system", "inter", "jakarta", "manrope", "nunito", "figtree"];
+  const TONES = ["red", "purple", "blue", "oled", "xmas"];
+  const FONTS = ["system", "inter", "jakarta", "manrope", "nunito", "figtree", "mono"];
   const PRESETS = {
     system: { mode: "system", tone: "" },
     light: { mode: "light", tone: "" },
@@ -56,6 +56,7 @@
     "dark-purple": { mode: "dark", tone: "purple" },
     "dark-blue": { mode: "dark", tone: "blue" },
     "dark-oled": { mode: "dark", tone: "oled" },
+    "dark-xmas": { mode: "dark", tone: "xmas" },
     "light-red": { mode: "light", tone: "red" },
     "light-purple": { mode: "light", tone: "purple" },
     "light-blue": { mode: "light", tone: "blue" },

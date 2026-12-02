@@ -56,6 +56,8 @@
               {% include "efe/components/theme_card.html" with id="dark-blue" name=t_name sub=t_sub side="#0e1522" body="#121a2a" accent="#3b82f6" bar="#4b5f7e" %}
               {# efeTrack: true black for OLED phone screens #}
               {% include "efe/components/theme_card.html" with id="dark-oled" name="Gece" sub="Koyu · tam siyah (OLED)" side="#000000" body="#000000" accent="#6366f1" bar="#34343c" %}
+              {# efeTrack: Christmas — pine green, snow, lights and a music box #}
+              {% include "efe/components/theme_card.html" with id="dark-xmas" name="Noel" sub="Çam yeşili · kar, ışıklar, şarkı" side="#0b2117" body="#0f281c" accent="#e5484d" bar="#467a60" star=True %}
             </div>
             <p class="text-xs font-medium uppercase tracking-wide text-gray-500 mt-4 mb-2">{% trans "Light tones" %}</p>
             <div role="radiogroup" aria-label="{% trans 'Light tones' %}" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -166,7 +168,8 @@
       <div class="mb-5">
         <div class="p-3 bg-ef-raised rounded-md"
              x-data="{ on: Object.fromEntries(efe.fx.names.map((name) => [name, efe.fx.on(name)])) }"
-             @efe-fx-changed.window="on[$event.detail.name] = $event.detail.on">
+             @efe-fx-changed.window="on[$event.detail.name] = $event.detail.on"
+             @efe-theme-changed.window="on.snow = efe.fx.on('snow')">
           <div class="flex items-center text-gray-200 mb-1">
             <svg class="w-5 h-5 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M4.93 4.93l14.14 14.14M2 12h20M4.93 19.07 19.07 4.93M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5M3.5 9l2.5 3-2.5 3M20.5 9l-2.5 3 2.5 3"/></svg>
             <span class="text-sm font-medium">Ortam efektleri</span>

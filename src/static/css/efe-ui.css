@@ -3,8 +3,8 @@
  * light themes), selectable fonts and the macOS app window chrome.
  * Plain CSS (no Tailwind build needed). Loaded after main.css.
  *
- * html[data-tone]  -> red | purple | blue   (absent = default indigo)
- * html[data-font]  -> inter | jakarta | manrope | nunito | figtree (absent = system / SF Pro)
+ * html[data-tone]  -> red | purple | blue | oled | xmas   (absent = default indigo)
+ * html[data-font]  -> inter | jakarta | manrope | nunito | figtree | mono (absent = system / SF Pro)
  * html.efe-mac     -> added by the macOS app; makes room for the window buttons
  */
 
@@ -42,12 +42,21 @@
   src: url("../fonts/figtree-latin-ext.woff2") format("woff2-variations");
   unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
 
+@font-face { font-family: "JetBrains Mono Variable"; font-style: normal; font-display: swap; font-weight: 100 800;
+  src: url("../fonts/jetbrains-mono-latin.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "JetBrains Mono Variable"; font-style: normal; font-display: swap; font-weight: 100 800;
+  src: url("../fonts/jetbrains-mono-latin-ext.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+
 html { --efe-font-fallback: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji"; }
 html[data-font="inter"]   { --font-sans: "Inter Variable", var(--efe-font-fallback); font-feature-settings: "cv11", "ss01"; }
 html[data-font="jakarta"] { --font-sans: "Plus Jakarta Sans Variable", var(--efe-font-fallback); }
 html[data-font="manrope"] { --font-sans: "Manrope Variable", var(--efe-font-fallback); }
 html[data-font="nunito"]  { --font-sans: "Nunito Variable", var(--efe-font-fallback); }
 html[data-font="figtree"] { --font-sans: "Figtree Variable", var(--efe-font-fallback); }
+/* Terminal look (same font as the info site); mono glyphs are wide, so a touch smaller and tighter. */
+html[data-font="mono"]    { --font-sans: "JetBrains Mono Variable", ui-monospace, Menlo, monospace, "Apple Color Emoji", "Segoe UI Emoji"; --font-mono: "JetBrains Mono Variable", ui-monospace, Menlo, monospace; font-size: 95%; font-variant-ligatures: none; }
 html[data-font] { --default-font-family: var(--font-sans); }
 html[data-font] body { font-family: var(--font-sans); }
 
@@ -58,6 +67,7 @@ html[data-font] body { font-family: var(--font-sans); }
 .efe-font-manrope { font-family: "Manrope Variable", sans-serif; }
 .efe-font-nunito  { font-family: "Nunito Variable", sans-serif; }
 .efe-font-figtree { font-family: "Figtree Variable", sans-serif; }
+.efe-font-mono    { font-family: "JetBrains Mono Variable", ui-monospace, monospace; }
 
 /* Toggled by efe.js after a theme change to force a full restyle. */
 html.efe-restyle * { --efe-restyle: 1; }
@@ -170,6 +180,98 @@ html[data-tone="oled"]:not(.light) {
   --ef-raised-4: #1f1f24; --ef-raised-5: #232329; --ef-hover: #26262c; --ef-strong-line: #34343c; --ef-fg: #ffffff;
 }
 html[data-tone="oled"]:not(.light) body { background-color: #000; }
+
+/* ------------------------------------------------------------------ */
+/* Christmas ("Noel"): pine-green dark theme, berry-red accent, gold  */
+/* touches, snow, a string of lights, a Santa hat on the logo,        */
+/* candy-cane progress bars and a music box (efe-ui.js).              */
+/* ------------------------------------------------------------------ */
+html[data-tone="xmas"] {
+  --color-indigo-200: #fecaca; --color-indigo-300: #fca5a5; --color-indigo-400: #f87171;
+  --color-indigo-500: #e5484d; --color-indigo-600: #c9302c; --color-indigo-700: #a61e22; --color-indigo-900: #6b1013;
+  --color-violet-600: #a61e22; --color-purple-400: #f5c451;
+  --efe-accent: #e5484d; --efe-gold: #f5c451;
+}
+html[data-tone="xmas"]:not(.light) {
+  --ef-chrome: #0b2117; --ef-chrome-hover: #11301f; --ef-page: #0f281c; --ef-panel-alt: #133122;
+  --ef-field: #163727; --ef-menu: #183a29; --ef-card: #1a3d2c; --ef-line: #1f4533;
+  --ef-raised-3: #234c39; --ef-raised-2: #254f3b; --ef-panel: #27523e; --ef-raised: #2c5a45;
+  --ef-raised-4: #2f5e48; --ef-raised-5: #33634d; --ef-hover: #3a6d55; --ef-strong-line: #467a60; --ef-fg: #f6fbf7;
+}
+html[data-tone="xmas"]:not(.light) body {
+  background-image: radial-gradient(1200px 600px at 85% -10%, rgba(245,196,81,.07), transparent 60%),
+                    radial-gradient(900px 500px at -10% 110%, rgba(229,72,77,.06), transparent 60%);
+  background-attachment: fixed;
+}
+html[data-tone="xmas"] ::selection { background: rgba(245,196,81,.35); }
+
+/* Snow comes with the theme (unless snow was switched off in Preferences). */
+html[data-tone="xmas"]:not([data-xmas-off]) #efe-snow {
+  display: block; position: fixed; inset: 0; z-index: 35; pointer-events: none; overflow: hidden;
+}
+
+/* String of lights along the top edge: a scalloped wire and four bulb colours that twinkle in turns. */
+#efe-xmas-lights { display: none; }
+html[data-tone="xmas"] #efe-xmas-lights {
+  display: block; position: fixed; top: 0; left: 0; right: 0; height: 22px; z-index: 46; pointer-events: none;
+  background: radial-gradient(ellipse 26px 9px at 50% 0, transparent 92%, rgba(20,60,38,.95) 94%, transparent 100%) 0 0 / 52px 12px repeat-x;
+}
+html.efe-mac:not(.efe-fullscreen)[data-tone="xmas"] #efe-xmas-lights { left: 84px; }
+#efe-xmas-lights::before, #efe-xmas-lights::after {
+  content: ""; position: absolute; inset: 0;
+  background-repeat: repeat-x; background-size: 208px 22px;
+}
+#efe-xmas-lights::before {
+  background-image:
+    radial-gradient(4px 5.5px at 26px 15px, #ff5a5f 70%, transparent 78%),
+    radial-gradient(4px 5.5px at 130px 15px, #4ade80 70%, transparent 78%);
+  filter: drop-shadow(0 0 4px rgba(255,90,95,.8)) drop-shadow(0 0 3px rgba(74,222,128,.6));
+  animation: efe-xmas-twinkle 2.4s ease-in-out infinite;
+}
+#efe-xmas-lights::after {
+  background-image:
+    radial-gradient(4px 5.5px at 78px 15px, #fcd34d 70%, transparent 78%),
+    radial-gradient(4px 5.5px at 182px 15px, #60a5fa 70%, transparent 78%);
+  filter: drop-shadow(0 0 4px rgba(252,211,77,.8)) drop-shadow(0 0 3px rgba(96,165,250,.6));
+  animation: efe-xmas-twinkle 2.4s ease-in-out -1.2s infinite;
+}
+@keyframes efe-xmas-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { #efe-xmas-lights::before, #efe-xmas-lights::after { animation: none; } }
+@media print { #efe-xmas-lights, #efe-xmas-music { display: none !important; } }
+
+/* Santa hat on the sidebar logo */
+html[data-tone="xmas"] .efe-sidebar-head a { position: relative; }
+html[data-tone="xmas"] .efe-sidebar-head a::before {
+  content: ""; position: absolute; left: -9px; top: -11px; width: 24px; height: 20px; z-index: 2; pointer-events: none;
+  transform: rotate(-18deg);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20'%3E%3Cpath d='M3 15 C5 6 11 1 17 3 C20 4 21 8 22 11 L18 9 C16 8 14 9 13 15 Z' fill='%23d62f35'/%3E%3Cpath d='M9 6 C12 3 15 3 17 4' stroke='%23ff6b6f' stroke-width='1.2' fill='none' opacity='.6'/%3E%3Crect x='1' y='13.5' width='15' height='5' rx='2.5' fill='%23f8fafc'/%3E%3Ccircle cx='21.5' cy='11.5' r='2.4' fill='%23f8fafc'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+/* Candy-cane progress bars (in-progress items and series bars) */
+html[data-tone="xmas"] .h-1\.25[class*="bg-indigo"],
+html[data-tone="xmas"] .h-full.rounded-full.bg-indigo-500 {
+  background-image: repeating-linear-gradient(-45deg, #e5484d 0 6px, #fff5f5 6px 12px);
+}
+
+/* Theme card preview gets a little gold star */
+.efe-theme-card .efe-theme-preview { position: relative; }
+.efe-xmas-star { position: absolute; right: 6px; top: 4px; font-size: 11px; line-height: 1; color: #f5c451;
+  text-shadow: 0 0 6px rgba(245,196,81,.7); }
+
+/* Music box pill (bottom right): countdown to Christmas and play / pause */
+#efe-xmas-music { display: none; }
+html[data-tone="xmas"] #efe-xmas-music {
+  position: fixed; right: 14px; bottom: 14px; z-index: 45; display: inline-flex; align-items: center; gap: .45rem;
+  padding: .4rem .75rem .4rem .6rem; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1;
+  color: #f6fbf7; background: rgba(11,33,23,.72); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  box-shadow: 0 4px 18px rgba(0,0,0,.28); cursor: pointer; border: 0; user-select: none; transition: transform .15s;
+}
+html[data-tone="xmas"] #efe-xmas-music:hover { transform: translateY(-1px); }
+#efe-xmas-music .note { display: inline-block; color: #f5c451; width: 1em; text-align: center; }
+#efe-xmas-music.is-playing .note { animation: efe-xmas-bob 0.8s ease-in-out infinite; }
+@keyframes efe-xmas-bob { 0%, 100% { transform: translateY(0) rotate(-8deg); } 50% { transform: translateY(-3px) rotate(8deg); } }
+@media (prefers-reduced-motion: reduce) { #efe-xmas-music.is-playing .note { animation: none; } }
+@media (max-width: 1023px) { html[data-tone="xmas"] #efe-xmas-music { bottom: calc(14px + env(safe-area-inset-bottom)); } }
 
 /* ------------------------------------------------------------------ */
 /* Accent colour, chosen separately from the theme (overrides tones). */

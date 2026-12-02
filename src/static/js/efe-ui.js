@@ -312,6 +312,7 @@
     ["dark-red", "Kor", "#f43f5e"],
     ["dark-purple", "Ametist", "#a855f7"],
     ["dark-blue", "Derin Deniz", "#3b82f6"],
+    ["dark-xmas", "Noel", "#e5484d"],
     ["light-red", "Gül", "#e11d48"],
     ["light-purple", "Lavanta", "#9333ea"],
     ["light-blue", "Gökyüzü", "#2563eb"],
@@ -326,6 +327,7 @@
   const FONTS = [
     ["system", "Sistem (SF Pro)"], ["inter", "Inter"], ["jakarta", "Plus Jakarta Sans"],
     ["manrope", "Manrope"], ["nunito", "Nunito"], ["figtree", "Figtree"],
+    ["mono", "JetBrains Mono"],
   ];
   const PACKS = [["soft", "Yumuşak"], ["mechanical", "Mekanik"], ["retro", "Retro"]];
   const SETTINGS = [
@@ -698,8 +700,8 @@
     const make = ([id, title, color]) => ({ label: title, icon: swatch(color), checked: preset === id, run: () => efe.theme.choose(id) });
     return [
       ...THEMES.slice(0, 3).map(make),
-      { sep: true }, { header: "Karanlık tonlar" }, ...THEMES.slice(3, 6).map(make),
-      { sep: true }, { header: "Aydınlık tonlar" }, ...THEMES.slice(6).map(make),
+      { sep: true }, { header: "Karanlık tonlar" }, ...THEMES.slice(3, 7).map(make),
+      { sep: true }, { header: "Aydınlık tonlar" }, ...THEMES.slice(7).map(make),
     ];
   }
 
@@ -1143,13 +1145,20 @@
     inSeason(name) { return (document.documentElement.getAttribute("data-season") || "").split(" ").indexOf(name) !== -1; },
     on(name) {
       const root = document.documentElement;
-      return name === "snow" ? root.hasAttribute("data-snow") : root.hasAttribute("data-fx-" + name);
+      if (name === "snow") return root.hasAttribute("data-snow") || (root.dataset.tone === "xmas" && !root.hasAttribute("data-xmas-off"));
+      return root.hasAttribute("data-fx-" + name);
     },
     set(name, on) {
       const root = document.documentElement;
       if (name === "snow") {
-        try { localStorage.setItem("efe-xmas", on ? "on" : "off"); } catch (e) { /* private mode */ }
-        if (on) { root.dataset.snow = "1"; delete root.dataset.xmasOff; } else { delete root.dataset.snow; root.dataset.xmasOff = "1"; }
+        // In the Christmas theme snow is on by default, so "on" there only clears an earlier "off"
+        // (it must not become "snow all year, in every theme").
+        const themed = on && root.dataset.tone === "xmas" && !root.hasAttribute("data-snow");
+        try {
+          if (themed) localStorage.removeItem("efe-xmas"); else localStorage.setItem("efe-xmas", on ? "on" : "off");
+        } catch (e) { /* private mode */ }
+        if (on) { if (!themed || root.hasAttribute("data-xmas")) root.dataset.snow = "1"; delete root.dataset.xmasOff; }
+        else { delete root.dataset.snow; root.dataset.xmasOff = "1"; }
       } else if (SEASONAL.indexOf(name) !== -1) {
         if (on) root.setAttribute("data-fx-" + name, ""); else root.removeAttribute("data-fx-" + name);
         if (on) buildSeason(name);
@@ -1199,4 +1208,211 @@
       if (show) root.dataset.cinemaPeek = "1"; else delete root.dataset.cinemaPeek;
     },
   };
+
+  // Christmas music box (Noel theme): two public-domain carols — Jingle Bells and We Wish You a
+  // Merry Christmas — synthesised with Web Audio (no files). Silent until the pill is pressed; "on"
+  // is kept in this browser and the song goes on from where it was on the next page.
+  (function xmasMusic() {
+    const button = document.getElementById("efe-xmas-music");
+    if (!button) return;
+    const root = document.documentElement;
+    const HZ = { G4: 392.0, A4: 440.0, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99,
+                 C3: 130.81, F3: 174.61, G3: 196.0, A3: 220.0, D3: 146.83, E3: 164.81 };
+    const SONGS = [
+      { beat: 0.34, bar: 4, sleigh: true, // Jingle Bells (refrain)
+        melody: "E5 1 E5 1 E5 2 E5 1 E5 1 E5 2 E5 1 G5 1 C5 1.5 D5 .5 E5 4 F5 1 F5 1 F5 1.5 F5 .5 F5 1 E5 1 E5 1 E5 .5 E5 .5 " +
+                "E5 1 D5 1 D5 1 E5 1 D5 2 G5 2 E5 1 E5 1 E5 2 E5 1 E5 1 E5 2 E5 1 G5 1 C5 1.5 D5 .5 E5 4 " +
+                "F5 1 F5 1 F5 1.5 F5 .5 F5 1 E5 1 E5 1 E5 .5 E5 .5 G5 1 G5 1 F5 1 D5 1 C5 4 - 4",
+        bass: "C3 C3 C3 C3 F3 C3 G3 G3 C3 C3 C3 C3 F3 C3 G3 C3", lead: 0 },
+      { beat: 0.4, bar: 3, sleigh: false, // We Wish You a Merry Christmas
+        melody: "G4 1 C5 1 C5 .5 D5 .5 C5 .5 B4 .5 A4 1 A4 1 A4 1 D5 1 D5 .5 E5 .5 D5 .5 C5 .5 B4 1 G4 1 " +
+                "G4 1 E5 1 E5 .5 F5 .5 E5 .5 D5 .5 C5 1 A4 1 G4 .5 G4 .5 A4 1 D5 1 B4 1 C5 3 - 3",
+        bass: "C3 F3 D3 G3 E3 A3 G3 C3", lead: 1 },
+    ];
+
+    // One loop: every note as { t (seconds), f, d, kind }.
+    const events = [];
+    let offset = 0;
+    SONGS.forEach((song) => {
+      const parts = song.melody.trim().split(/\s+/);
+      let beats = 0;
+      for (let i = 0; i < parts.length; i += 2) {
+        const length = parseFloat(parts[i + 1]);
+        if (parts[i] !== "-") events.push({ t: offset + beats * song.beat, f: HZ[parts[i]], d: length * song.beat, kind: "bell" });
+        beats += length;
+      }
+      song.bass.split(" ").forEach((note, bar) => {
+        const start = song.lead + bar * song.bar;
+        events.push({ t: offset + start * song.beat, f: HZ[note], d: song.bar * song.beat, kind: "bass" });
+      });
+      if (song.sleigh) {
+        for (let b = 1; b < beats - 4; b += 2) events.push({ t: offset + b * song.beat, kind: "sleigh" });
+      }
+      offset += beats * song.beat;
+    });
+    const LOOP = offset;
+
+    let ctx = null, out = null, noise = null, startAt = 0, scheduled = 0, timer = null, playing = false;
+    const KEY = "efe-xmas-music", POS = "efe-xmas-music-pos";
+
+    function wanted() { try { return localStorage.getItem(KEY) === "on"; } catch (e) { return false; } }
+    function remember(on) { try { if (on) localStorage.setItem(KEY, "on"); else localStorage.removeItem(KEY); } catch (e) { /* private mode */ } }
+    function isXmas() { return root.dataset.tone === "xmas"; }
+    function level() {
+      const v = parseInt(root.dataset.volume || "60", 10);
+      return Math.max(0, Math.min(1, (isNaN(v) ? 60 : v) / 100)) * 0.32 + 0.0001;
+    }
+
+    function setup() {
+      if (ctx) return ctx;
+      const Context = window.AudioContext || window.webkitAudioContext;
+      if (!Context) return null;
+      ctx = new Context();
+      out = ctx.createGain();
+      out.gain.value = level();
+      const warm = ctx.createBiquadFilter();
+      warm.type = "lowpass"; warm.frequency.value = 5200;
+      out.connect(warm); warm.connect(ctx.destination);
+      noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.25), ctx.sampleRate);
+      const data = noise.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+      return ctx;
+    }
+
+    function envelope(time, peak, length) {
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.exponentialRampToValueAtTime(peak, time + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + length);
+      g.connect(out);
+      return g;
+    }
+
+    function play(e, time) {
+      if (e.kind === "bell") { // music box: a sine plus two quickly fading overtones
+        [[1, 0.5], [2, 0.16], [3.01, 0.06]].forEach(([mult, gain]) => {
+          const length = Math.max(0.45, e.d * 1.8) / mult;
+          const o = ctx.createOscillator();
+          o.type = "sine"; o.frequency.value = e.f * mult;
+          o.connect(envelope(time, gain, length)); o.start(time); o.stop(time + length + 0.05);
+        });
+      } else if (e.kind === "bass") {
+        const o = ctx.createOscillator();
+        o.type = "triangle"; o.frequency.value = e.f;
+        o.connect(envelope(time, 0.22, Math.min(1.4, e.d))); o.start(time); o.stop(time + e.d + 0.05);
+      } else if (e.kind === "sleigh") {
+        const src = ctx.createBufferSource();
+        src.buffer = noise;
+        const high = ctx.createBiquadFilter();
+        high.type = "highpass"; high.frequency.value = 7000;
+        src.connect(high); high.connect(envelope(time, 0.05, 0.16)); src.start(time); src.stop(time + 0.2);
+      }
+    }
+
+    function tick() {
+      if (!ctx) return;
+      out.gain.setTargetAtTime(level(), ctx.currentTime, 0.1);
+      const horizon = ctx.currentTime - startAt + 0.5;
+      for (let k = Math.floor(scheduled / LOOP); k <= Math.floor(horizon / LOOP); k++) {
+        events.forEach((e) => {
+          const at = k * LOOP + e.t;
+          if (at >= scheduled && at < horizon) play(e, startAt + at);
+        });
+      }
+      scheduled = horizon;
+    }
+
+    function position() { return ctx ? ((ctx.currentTime - startAt) % LOOP + LOOP) % LOOP : 0; }
+
+    function savePosition() {
+      if (!playing || !ctx) return;
+      try { sessionStorage.setItem(POS, JSON.stringify({ pos: position(), at: Date.now() })); } catch (e) { /* private mode */ }
+    }
+
+    function savedPosition() {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(POS) || "null");
+        if (saved && Date.now() - saved.at < 10 * 60 * 1000) return Math.max(0, saved.pos - 0.15);
+      } catch (e) { /* ignore */ }
+      return 0;
+    }
+
+    function start() {
+      if (playing || !isXmas() || !setup()) return;
+      const mine = ctx;
+      const begin = () => {
+        if (playing || ctx !== mine || !isXmas()) return;
+        playing = true;
+        startAt = ctx.currentTime + 0.05 - savedPosition();
+        scheduled = ctx.currentTime + 0.05 - startAt;
+        tick();
+        timer = window.setInterval(tick, 120);
+        render();
+      };
+      if (ctx.state === "running") begin();
+      else ctx.resume().then(() => { if (ctx.state === "running") begin(); }).catch(() => {});
+    }
+
+    function stop() {
+      if (!playing) return;
+      savePosition();
+      playing = false;
+      window.clearInterval(timer);
+      out.gain.cancelScheduledValues(ctx.currentTime);
+      out.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.08);
+      const old = ctx;
+      window.setTimeout(() => { old.close().catch(() => {}); }, 400);
+      ctx = null; out = null;
+      render();
+    }
+
+    function countdown() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const today = new Date(y, now.getMonth(), now.getDate());
+      const xmas = new Date(y, 11, 25);
+      const days = (to) => Math.round((to - today) / 864e5);
+      if (now.getMonth() === 0 && now.getDate() <= 6) return "Mutlu yıllar";
+      if (days(xmas) === 0) return "Bugün Noel";
+      if (today > xmas) return "Yeni yıla " + days(new Date(y + 1, 0, 1)) + " gün";
+      return "Noel'e " + days(xmas) + " gün";
+    }
+
+    function render() {
+      button.classList.toggle("is-playing", playing);
+      button.querySelector(".note").textContent = playing ? "♫" : "♪";
+      button.querySelector(".label").textContent = countdown();
+      const title = playing ? "Noel şarkısını durdur" : "Noel şarkısı çal (Jingle Bells, We Wish You a Merry Christmas)";
+      button.title = title;
+      button.setAttribute("aria-label", title);
+      button.setAttribute("aria-pressed", playing ? "true" : "false");
+    }
+
+    button.addEventListener("click", () => {
+      if (playing) { remember(false); stop(); } else { remember(true); start(); }
+    });
+
+    // Remembered "on": browsers start sound only after a click or key press on the page.
+    function startOnGesture() {
+      const EVENTS = ["pointerdown", "touchend", "click", "keydown"];
+      const done = () => EVENTS.forEach((name) => document.removeEventListener(name, go, true));
+      // Stay until the sound has really started (some taps and keys do not count as permission).
+      const go = (event) => {
+        if (event && event.target && event.target.closest && event.target.closest("#efe-xmas-music")) return;
+        if (!wanted() || playing) { done(); return; }
+        start();
+        if (playing) done();
+      };
+      EVENTS.forEach((name) => document.addEventListener(name, go, true));
+    }
+    if (wanted() && isXmas()) { start(); startOnGesture(); }
+
+    window.addEventListener("efe-theme-changed", () => { if (!isXmas()) stop(); else if (wanted()) start(); render(); });
+    window.addEventListener("pagehide", savePosition);
+    document.addEventListener("visibilitychange", () => {
+      if (!ctx) return;
+      if (document.visibilityState === "hidden") ctx.suspend().catch(() => {}); else if (playing) ctx.resume().catch(() => {});
+    });
+    render();
+  })();
 })();
