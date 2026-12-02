@@ -3,7 +3,8 @@
  *   noel   – a music box playing four public-domain carols;
  *   lofi   – slow jazzy chords, soft drums, vinyl crackle;
  *   piyano – calm piano pieces;
- *   yagmur – rain on the window (one track with distant thunder).
+ *   yagmur – rain on the window (one track with distant thunder);
+ *   somine – a crackling fireplace; kafe – café murmur and cups; gece – crickets at night; deniz – waves.
  * Lo-fi, piano and rain tracks are generated from a fixed seed, so they are the same on every page
  * (a page can continue where the previous one stopped). Used two ways:
  *   - in the page (browsers): efe-ui.js creates a player and resumes it on every page;
@@ -153,6 +154,84 @@
     return finish(title, length, ev);
   }
 
+
+  // Ambient stations are built from three small sounds: a filtered noise layer ("nb", with fades and an
+  // optional filter sweep), a short noise click ("tk") and a short tone ("tn").
+  const bed = (ev, length, opts) => { for (let t = 0; t < length; t += 2) ev.push(Object.assign({ t: t, d: 2.8, kind: "nb", att: 0.8, rel: 0.8 }, opts)); };
+
+  function fireTrack(title, seed, windy) {
+    const r = seeded(seed), length = 120, ev = [];
+    bed(ev, length, { type: "lowpass", f: 380, q: 0.7, v: 0.09 });
+    bed(ev, length, { type: "bandpass", f: 1300, q: 0.5, v: 0.012 });
+    for (let t = 0.05; t < length; t += 0.03 + r() * 0.28) {
+      const burst = r() < 0.08 ? 4 + Math.floor(r() * 7) : 1;
+      for (let i = 0; i < burst; i++) {
+        ev.push({ t: t + i * (0.012 + r() * 0.03), kind: "tk", f: 700 + r() * 3800, q: 1 + r() * 3, len: 0.004 + r() * 0.02, v: 0.02 + Math.pow(r(), 3) * 0.17 });
+      }
+    }
+    if (windy) for (let t = 1; t < length; t += 5 + r() * 4) {
+      const d = 7 + r() * 3;
+      ev.push({ t: t, d: d, kind: "nb", type: "bandpass", f: 280, fm: 600 + r() * 300, f2: 320, q: 2, att: d * 0.45, rel: d * 0.45, v: 0.05 + r() * 0.03 });
+    }
+    return finish(title, length, ev);
+  }
+
+  function cafeTrack(title, seed, busy) {
+    const r = seeded(seed), length = 120, ev = [];
+    bed(ev, length, { type: "lowpass", f: 260, q: 0.7, v: 0.025 });
+    for (let t = 0; t < length; t += busy ? 0.7 : 1.1) {
+      const f = 330 + r() * 600;
+      ev.push({ t: t, d: 3.2 + r(), kind: "nb", type: "bandpass", f: f, fm: f * (0.85 + r() * 0.3), f2: f * (0.85 + r() * 0.3), q: 1.4, att: 1.2, rel: 1.5, v: 0.035 + r() * 0.04 });
+    }
+    for (let t = 2; t < length; t += (busy ? 2 : 3.5) + r() * 6) {
+      const f = 2500 + r() * 1800;
+      ev.push({ t: t, kind: "tn", w: "sine", f: f, len: 0.3, v: 0.02 + r() * 0.02 });
+      if (r() < 0.4) ev.push({ t: t + 0.12 + r() * 0.1, kind: "tn", w: "sine", f: f * 1.06, len: 0.25, v: 0.015 });
+    }
+    if (busy) for (let t = 20 + r() * 10; t < length; t += 30 + r() * 15) {
+      ev.push({ t: t, d: 2.6, kind: "nb", type: "highpass", f: 3200, q: 0.6, att: 0.3, rel: 1.2, v: 0.035 });
+    }
+    return finish(title, length, ev);
+  }
+
+  function nightTrack(title, seed, lake) {
+    const r = seeded(seed), length = 120, ev = [];
+    bed(ev, length, { type: "lowpass", f: 500, q: 0.7, v: 0.014 });
+    const crickets = lake ? 3 : 4;
+    for (let c = 0; c < crickets; c++) {
+      const f = 4200 + r() * 1100, period = 0.5 + r() * 0.45, pulses = 3 + Math.floor(r() * 2), v = 0.012 + r() * 0.016;
+      for (let t = r() * period; t < length; t += period * (0.92 + r() * 0.16)) {
+        if (r() < 0.1) continue;
+        for (let p = 0; p < pulses; p++) ev.push({ t: t + p * 0.034, kind: "tn", w: "sine", f: f, len: 0.022, v: v });
+      }
+    }
+    if (lake) for (let t = 3; t < length; t += 4 + r() * 7) {
+      const n = 2 + Math.floor(r() * 3), f = 120 + r() * 40;
+      for (let i = 0; i < n; i++) ev.push({ t: t + i * 0.22, kind: "tn", w: "sawtooth", f: f, f2: f * 0.85, len: 0.09, lp: 650, v: 0.05 });
+    }
+    for (let t = 25 + r() * 20; t < length; t += 40 + r() * 30) { // a far-off owl
+      ev.push({ t: t, kind: "tn", w: "sine", f: 410, f2: 385, len: 0.35, v: 0.035 });
+      ev.push({ t: t + 0.55, kind: "tn", w: "sine", f: 405, f2: 370, len: 0.75, v: 0.03 });
+    }
+    return finish(title, length, ev);
+  }
+
+  function seaTrack(title, seed, rough) {
+    const r = seeded(seed), length = 120, ev = [];
+    bed(ev, length, { type: "lowpass", f: 220, q: 0.7, v: 0.05 });
+    for (let t = 0; t < length; ) {
+      const period = (rough ? 6 : 8) + r() * 4, d = period * 1.4, v = (rough ? 0.14 : 0.1) + r() * 0.05;
+      ev.push({ t: t, d: d, kind: "nb", type: "lowpass", f: 280, fm: 1500 + r() * 1100, f2: 380, q: 0.6, att: d * 0.42, rel: d * 0.5, v: v });
+      ev.push({ t: t + d * 0.38, d: 3.4, kind: "nb", type: "bandpass", f: 3800, q: 0.6, att: 0.4, rel: 2.6, v: v * 0.25 });
+      t += period;
+    }
+    if (rough) for (let t = 9 + r() * 10; t < length; t += 25 + r() * 25) { // gulls
+      const n = 2 + Math.floor(r() * 2);
+      for (let i = 0; i < n; i++) ev.push({ t: t + i * 0.42, kind: "tn", w: "triangle", f: 1500 + r() * 200, f2: 950, len: 0.32, v: 0.018 });
+    }
+    return finish(title, length, ev);
+  }
+
   const STATIONS = [
     { id: "noel", title: "Noel", level: 1, cut: 3800, wet: 0.22, delay: 0.29, fb: 0.28, build: () => TRACKS },
     { id: "lofi", title: "Lo-fi", level: 2.3, cut: 2600, wet: 0.1, delay: 0.37, fb: 0.2, build: () => [
@@ -169,6 +248,22 @@
     { id: "yagmur", title: "Yağmur", level: 2.6, cut: 9000, wet: 0, delay: 0.3, fb: 0, build: () => [
       rainTrack("Pencerede yağmur", 3, false),
       rainTrack("Gök gürültülü yağmur", 7, true),
+    ] },
+    { id: "somine", title: "Şömine", level: 7, cut: 9000, wet: 0, delay: 0.3, fb: 0, build: () => [
+      fireTrack("Çıtırdayan ateş", 41, false),
+      fireTrack("Dışarıda rüzgâr", 43, true),
+    ] },
+    { id: "kafe", title: "Kafe", level: 9.5, cut: 7000, wet: 0.08, delay: 0.21, fb: 0.15, build: () => [
+      cafeTrack("Sabah kahvesi", 51, false),
+      cafeTrack("Kalabalık öğle", 53, true),
+    ] },
+    { id: "gece", title: "Gece", level: 8, cut: 9000, wet: 0.06, delay: 0.33, fb: 0.2, build: () => [
+      nightTrack("Yaz gecesi", 61, false),
+      nightTrack("Göl kenarı", 67, true),
+    ] },
+    { id: "deniz", title: "Deniz", level: 10.5, cut: 9000, wet: 0, delay: 0.3, fb: 0, build: () => [
+      seaTrack("Sakin koy", 71, false),
+      seaTrack("Dalgalı kıyı", 73, true),
     ] },
   ];
   const built = {};
@@ -315,6 +410,37 @@
           const length = ring / (1 + i * 0.7);
           o.connect(envelope(time, gain * v, 0.005, length)); o.start(time); o.stop(time + length + 0.05);
         });
+      } else if (e.kind === "nb") { // filtered noise layer: fade in, hold, fade out; optional filter sweep
+        const src = ctx.createBufferSource();
+        src.buffer = white; src.loop = true;
+        const flt = ctx.createBiquadFilter();
+        flt.type = e.type; flt.Q.value = e.q || 0.7;
+        flt.frequency.setValueAtTime(e.f, time);
+        const att = Math.min(e.att, e.d / 2), rel = Math.min(e.rel, e.d - att);
+        if (e.fm) flt.frequency.linearRampToValueAtTime(e.fm, time + att);
+        if (e.f2) flt.frequency.linearRampToValueAtTime(e.f2, time + e.d);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, time);
+        g.gain.linearRampToValueAtTime(e.v, time + att);
+        g.gain.setValueAtTime(e.v, time + e.d - rel);
+        g.gain.linearRampToValueAtTime(0.0001, time + e.d);
+        src.connect(flt); flt.connect(g); g.connect(bus);
+        src.start(time, Math.random() * 2.5); src.stop(time + e.d + 0.05);
+      } else if (e.kind === "tk") { // a short click (fire crackle)
+        const src = ctx.createBufferSource();
+        src.buffer = noise;
+        const flt = ctx.createBiquadFilter();
+        flt.type = "bandpass"; flt.frequency.value = e.f; flt.Q.value = e.q;
+        src.connect(flt); flt.connect(envelope(time, e.v, 0.001, e.len)); src.start(time); src.stop(time + e.len + 0.03);
+      } else if (e.kind === "tn") { // a short tone: crickets, cups, frogs, an owl, gulls
+        const o = ctx.createOscillator();
+        o.type = e.w || "sine";
+        o.frequency.setValueAtTime(e.f, time);
+        if (e.f2) o.frequency.linearRampToValueAtTime(e.f2, time + e.len);
+        let last = o;
+        if (e.lp) { const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = e.lp; o.connect(lp); last = lp; }
+        last.connect(envelope(time, e.v, Math.min(0.01, e.len / 4), e.len));
+        o.start(time); o.stop(time + e.len + 0.05);
       } else if (e.kind === "rain" || e.kind === "thunder") {
         const src = ctx.createBufferSource();
         src.buffer = white; src.loop = true;

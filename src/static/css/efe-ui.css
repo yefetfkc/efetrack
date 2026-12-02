@@ -296,8 +296,8 @@ html[data-tone="xmas"] .h-full.rounded-full.bg-indigo-500 {
 .efe-xm-vol input { flex: 1; min-width: 0; accent-color: #f5c451; height: 14px; }
 @media (prefers-reduced-motion: reduce) { #efe-xmas-music .efe-xm-pill .note, .efe-xm-panel { animation: none; } }
 /* Station chips under the volume: tiny text buttons. */
-.efe-xm-stations { display: flex; gap: 4px; margin-top: .6rem; }
-.efe-xm-stations button { flex: 1 1 0; min-width: 0; white-space: nowrap; padding: .22rem .2rem; border: 0; border-radius: 999px; font-size: 11px; font-weight: 600;
+.efe-xm-stations { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: .6rem; }
+.efe-xm-stations button { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: .22rem .2rem; border: 0; border-radius: 999px; font-size: 11px; font-weight: 600;
   color: rgba(246,251,247,.65); background: rgba(255,255,255,.06); cursor: pointer; transition: background .15s, color .15s; }
 .efe-xm-stations button:hover { color: #fff; background: rgba(255,255,255,.12); }
 .efe-xm-stations button[aria-pressed="true"] { color: #0b2117; background: #f5c451; }

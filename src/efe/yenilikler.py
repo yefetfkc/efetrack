@@ -13,6 +13,15 @@ SHOW_DAYS = 21
 
 ENTRIES = [
     {
+        "id": "2026-12-02f-1.0.9",
+        "surum": "1.0.9",
+        "date": date(2026, 12, 2),
+        "title": "efeTrack 1.0.9: dört yeni ortam sesi",
+        "items": [
+            ("🔥", "Arka plan müziğine dört yeni istasyon: Şömine çıtırtısı, Kafe uğultusu, Gece (cırcır böcekleri, göl kenarında kurbağalar) ve Deniz dalgaları."),
+        ],
+    },
+    {
         "id": "2026-12-02e-1.0.8",
         "surum": "1.0.8",
         "date": date(2026, 12, 2),
