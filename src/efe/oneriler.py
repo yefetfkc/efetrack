@@ -2,8 +2,8 @@
 
 The suggestions come from TMDB's "recommendations" of up to fifteen recent favourites (score 8+, or the
 best-rated ones when there are none). Titles the user already tracks are left out. They form one pool,
-taking turns between the favourites; the bar shows twelve at a time and the "other suggestions" button
-moves to the next twelve (back to the start at the end). The pool is kept for six hours per user, and the
+taking turns between the favourites; the bar shows as many as fit in one row and the "other suggestions"
+button moves on to the next ones (back to the start at the end). The pool is kept for six hours per user, and the
 home page loads the bar after the page itself, so it never slows the page down.
 """
 
@@ -104,12 +104,12 @@ def cached(user, refresh=False):
     return data
 
 
-def page(user, number=0):
-    """(entries, next page number) for the bar: twelve suggestions at a time, wrapping round."""
+def window(user, start=0, count=LIMIT):
+    """(entries, where the next set starts): ``count`` suggestions from ``start``, wrapping round."""
     pool = cached(user)
     if not pool:
         return [], 0
-    pages = max(1, -(-len(pool) // LIMIT))
-    number = number % pages
-    entries = pool[number * LIMIT:(number + 1) * LIMIT]
-    return entries, (number + 1) % pages
+    count = max(1, min(count, len(pool)))
+    start = start % len(pool)
+    entries = [pool[(start + i) % len(pool)] for i in range(count)]
+    return entries, (start + count) % len(pool)

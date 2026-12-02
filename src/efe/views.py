@@ -59,19 +59,24 @@ def notifications(request):
 
 @require_GET
 def suggestions(request):
-    """Home page suggestions bar (htmx; loaded after the page). ?sayfa=N shows the next twelve."""
+    """Home page suggestions bar (htmx; loaded after the page).
+
+    ?bas=N&adet=K: K suggestions starting at N (K = as many as fit in one row, worked out by the page).
+    """
     from efe import oneriler  # noqa: PLC0415
 
+    def number(name, default, low, high):
+        try:
+            return max(low, min(high, int(request.GET.get(name, default) or default)))
+        except ValueError:
+            return default
+
     try:
-        number = max(0, int(request.GET.get("sayfa", "0") or 0))
-    except ValueError:
-        number = 0
-    try:
-        entries, next_page = oneriler.page(request.user, number)
+        entries, next_start = oneriler.window(request.user, number("bas", 0, 0, 100000), number("adet", 12, 1, 24))
     except Exception:  # noqa: BLE001 - the home page must never break
         logger.exception("Could not build the suggestions bar")
-        entries, next_page = [], 0
-    return render(request, "efe/components/oneriler.html", {"entries": entries, "next_page": next_page})
+        entries, next_start = [], 0
+    return render(request, "efe/components/oneriler.html", {"entries": entries, "next_start": next_start})
 
 
 @require_GET

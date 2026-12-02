@@ -1248,6 +1248,13 @@
       if (efe.sound) efe.sound.play(on ? "switch" : "remove");
       window.dispatchEvent(new CustomEvent("efe-oneriler-changed", { detail: { on: !!on } }));
     },
+    // How many posters fit in one row of the bar (7rem cards, .75rem gaps, 1rem padding each side).
+    fit() {
+      const slot = document.querySelector(".efe-oneriler-slot");
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const width = (slot ? slot.clientWidth : window.innerWidth) - 2 * rem;
+      return Math.max(2, Math.min(24, Math.floor((width + 0.75 * rem) / (7.75 * rem))));
+    },
   };
 
   // Back / forward buttons next to the logo. The Navigation API (where available) says whether there is
