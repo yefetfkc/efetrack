@@ -458,7 +458,41 @@ html.light .efe-palette-backdrop { background: rgb(15 23 42 / .18); }
 /* Collapsed sidebar: the arrows sit at the far left of the top bar (and in the Mac app, where the window
    buttons cover the logo, the small "e" that opens the sidebar again). */
 /* Home page suggestions bar */
-.efe-oneriler-slot > div:not(:empty) { margin-bottom: 2rem; }
+/* Home page sections: reorderable and switchable ("Düzenle") */
+.efe-home { display: flex; flex-direction: column; gap: 2rem; }
+.efe-home > .efe-home-part:empty { display: none; }
+.efe-home > .efe-home-part[data-part^="liste-"] { margin-top: 1.75rem; }
+.efe-home:not(.is-editing) > .efe-home-part.is-off { display: none; }
+.efe-home.is-editing > .efe-home-part { position: relative; display: block; cursor: grab; margin-top: 0; }
+.efe-home.is-editing > .efe-home-part:empty { display: block; min-height: 0; }
+.efe-home.is-editing > .efe-home-part.is-off > :not(.efe-home-bar) { opacity: .3; filter: grayscale(1); pointer-events: none; }
+.efe-home.is-editing > .efe-home-part > :not(.efe-home-bar) { pointer-events: none; }
+.efe-home.is-editing > .efe-home-part.is-dragging { opacity: .45; }
+.efe-home-bar { display: flex; align-items: center; gap: .4rem; margin-bottom: .6rem; font-size: .8rem; color: var(--ef-fg); }
+.efe-home-grip { width: 18px; height: 18px; opacity: .55; display: inline-flex; }
+.efe-home-grip svg { width: 18px; height: 18px; }
+.efe-home-name { font-weight: 600; margin-right: auto; }
+.efe-home-bar button { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 26px; padding: 0 .5rem;
+  border: 0; border-radius: 7px; background: transparent; color: inherit; opacity: .7; cursor: pointer; font-size: .75rem; }
+.efe-home-bar button:hover { background: var(--ef-hover, rgba(127,127,127,.12)); opacity: 1; }
+.efe-home-bar button svg { width: 14px; height: 14px; }
+.efe-home-eye[aria-checked="true"] { color: var(--ef-accent, #4a9eff); opacity: 1; }
+.efe-home-edit-btn.is-active { color: var(--ef-fg); background: var(--ef-hover); }
+/* Suggestions: "X gibi" row and "not interested" */
+.efe-oneri-why { background: transparent; border: 0; padding: 0; text-align: left; width: 100%; cursor: pointer; }
+.efe-oneri-why:hover { color: var(--ef-fg); text-decoration: underline; text-underline-offset: 2px; }
+.efe-oneri.is-leaving { opacity: 0; transform: scale(.92); transition: opacity .25s, transform .25s; }
+.efe-oneri-kaynak:not(:empty) { margin-top: 1rem; padding-top: .85rem; border-top: 1px solid var(--ef-line, rgba(127,127,127,.2)); }
+.efe-oneri-kaynak-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: .6rem; }
+/* Live search under the top bar box */
+.efe-live { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 40; padding: .35rem; border-radius: 12px;
+  background: var(--ef-menu, #1f2937); box-shadow: 0 12px 32px rgba(0,0,0,.35); }
+.efe-live a { display: flex; align-items: center; gap: .7rem; padding: .35rem .45rem; border-radius: 8px; color: var(--ef-fg); text-decoration: none; }
+.efe-live a:hover, .efe-live a.is-active { background: var(--ef-hover, rgba(127,127,127,.14)); }
+.efe-live img { width: 34px; height: 51px; object-fit: cover; border-radius: 5px; flex: none; background: rgba(127,127,127,.15); }
+.efe-live-title { font-size: .875rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.efe-live-year { font-size: .75rem; opacity: .6; }
+.efe-live-all { justify-content: center; font-size: .8rem; opacity: .8; }
 .efe-oneriler-btn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 0; border-radius: 8px;
   background: transparent; color: var(--ef-fg); opacity: .55; cursor: pointer; transition: opacity .15s, background .15s; }
 .efe-oneriler-btn:hover { opacity: 1; background: var(--ef-hover, rgba(127,127,127,.14)); }

@@ -19,6 +19,7 @@ urlpatterns = [
     path("ozet/haftalik", views.weekly_summary, name="efe_weekly_summary"),
     path("dock/devam", views.dock_continuing, name="efe_dock_continuing"),
     path("oneriler", views.suggestions, name="efe_oneriler"),
+    path("arama/canli", views.live_search, name="efe_live_search"),
     path("geri-al/<str:token>", views.undo_watch, name="efe_undo"),
     path("durum", views.status_page, name="efe_status"),
     path("arama/sure/<str:media_id>", views.show_length, name="efe_show_length"),

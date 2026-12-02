@@ -24,7 +24,7 @@ LIMIT = 12
 
 
 def cache_key(user):
-    return f"efe-oneriler-{user.pk}"
+    return f"efe-oneriler-v2-{user.pk}"
 
 
 def _favourites(user):
@@ -76,11 +76,14 @@ def build(user):
                 continue
             seen.add(key)
             found.append({
+                "key": f"{key[0]}:{key[1]}",
                 "title": rec["title"],
                 "image": rec["image"],
                 "url": media_url(rec),
                 "kind": "Film" if kind == MediaTypes.MOVIE.value else "Dizi",
                 "reason": f"{title} gibi",
+                "seed": f"{kind}:{media_id}",
+                "seed_title": title,
             })
         per_seed.append(found)
     # Take turns between the favourites, so the bar is not all about one title.
@@ -104,12 +107,25 @@ def cached(user, refresh=False):
     return data
 
 
-def window(user, start=0, count=LIMIT):
-    """(entries, where the next set starts): ``count`` suggestions from ``start``, wrapping round."""
-    pool = cached(user)
+def parse_hidden(raw):
+    """The "not interested" list the page sends: "movie:123,tv:45" -> {"movie:123", "tv:45"}."""
+    return {part for part in (raw or "").split(",")[:500] if ":" in part and len(part) < 40}
+
+
+def window(user, start=0, count=LIMIT, hidden=frozenset()):
+    """(entries, where the next set starts): ``count`` suggestions from ``start``, wrapping round.
+    Titles marked "not interested" are skipped."""
+    pool = [e for e in cached(user) if e.get("key") not in hidden]
     if not pool:
         return [], 0
     count = max(1, min(count, len(pool)))
     start = start % len(pool)
     entries = [pool[(start + i) % len(pool)] for i in range(count)]
     return entries, (start + count) % len(pool)
+
+
+def from_seed(user, seed, count=LIMIT, hidden=frozenset()):
+    """(seed title, entries): the suggestions that came from one favourite ("Man of Steel gibi")."""
+    picked = [e for e in cached(user) if e.get("seed") == seed and e.get("key") not in hidden]
+    title = picked[0]["seed_title"] if picked else ""
+    return title, picked[:max(1, count)]

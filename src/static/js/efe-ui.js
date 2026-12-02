@@ -30,6 +30,7 @@
     refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
     sort: '<path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    nope: '<circle cx="12" cy="12" r="9"/><path d="M5.6 18.4 18.4 5.6"/>',
   };
 
   function svg(name) {
@@ -1240,22 +1241,254 @@
     },
   };
 
-  // Home page suggestions bar: can be hidden (× on the bar) and shown again from the preferences.
-  efe.oneriler = {
-    on() { try { return localStorage.getItem("efe-oneriler-goster") !== "off"; } catch (e) { return true; } },
-    set(on) {
-      try { localStorage.setItem("efe-oneriler-goster", on ? "on" : "off"); } catch (e) { /* private mode */ }
-      if (efe.sound) efe.sound.play(on ? "switch" : "remove");
-      window.dispatchEvent(new CustomEvent("efe-oneriler-changed", { detail: { on: !!on } }));
-    },
-    // How many posters fit in one row of the bar (7rem cards, .75rem gaps, 1rem padding each side).
-    fit() {
-      const slot = document.querySelector(".efe-oneriler-slot");
-      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-      const width = (slot ? slot.clientWidth : window.innerWidth) - 2 * rem;
-      return Math.max(2, Math.min(24, Math.floor((width + 0.75 * rem) / (7.75 * rem))));
-    },
-  };
+  // Home page layout: the sections (summary tiles, suggestions, on this day, upcoming, the lists) can be
+  // dragged into another order and turned off. "Düzenle" on the home page switches the editing mode on.
+  // Saved in this browser: {order: [part keys], hidden: [part keys]}.
+  const homeLayout = (function () {
+    const KEY = "efe-ana-duzen";
+    const read = () => {
+      try {
+        const v = JSON.parse(localStorage.getItem(KEY) || "{}");
+        return { order: Array.isArray(v.order) ? v.order : [], hidden: Array.isArray(v.hidden) ? v.hidden : [] };
+      } catch (e) { return { order: [], hidden: [] }; }
+    };
+    const write = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { /* private mode */ } };
+    // The older "suggestions off" switch counts as hidden too.
+    (function migrate() {
+      try {
+        if (localStorage.getItem("efe-oneriler-goster") === "off") {
+          const v = read();
+          if (v.hidden.indexOf("oneriler") === -1) v.hidden.push("oneriler");
+          write(v); localStorage.removeItem("efe-oneriler-goster");
+        }
+      } catch (e) { /* ignore */ }
+    })();
+    const box = () => document.querySelector("[data-efe-home]");
+    const parts = () => Array.from((box() || document.createElement("div")).querySelectorAll(":scope > .efe-home-part"));
+    const isHidden = (key) => read().hidden.indexOf(key) !== -1;
+
+    function apply() {
+      const el = box();
+      if (!el) return;
+      const { order, hidden } = read();
+      const all = parts();
+      const rank = (p) => { const i = order.indexOf(p.dataset.part); return i === -1 ? 1000 + all.indexOf(p) : i; };
+      all.slice().sort((x, y) => rank(x) - rank(y)).forEach((p) => el.appendChild(p));
+      all.forEach((p) => p.classList.toggle("is-off", hidden.indexOf(p.dataset.part) !== -1));
+    }
+    function save() {
+      const v = read();
+      v.order = parts().map((p) => p.dataset.part);
+      write(v);
+    }
+    function setHidden(key, off) {
+      const v = read();
+      v.hidden = v.hidden.filter((k) => k !== key);
+      if (off) v.hidden.push(key);
+      write(v);
+      apply();
+      if (key === "oneriler") window.dispatchEvent(new CustomEvent("efe-oneriler-changed", { detail: { on: !off } }));
+    }
+
+    // Editing mode: a small bar on every section (drag handle, name, up / down, on / off).
+    let dragged = null;
+    function edit(on) {
+      const el = box();
+      if (!el) return;
+      const editing = on === undefined ? !el.classList.contains("is-editing") : !!on;
+      el.classList.toggle("is-editing", editing);
+      const label = document.querySelector(".efe-home-edit-label");
+      if (label) label.textContent = editing ? "Bitti" : "Düzenle";
+      document.querySelector(".efe-home-edit-btn") && document.querySelector(".efe-home-edit-btn").classList.toggle("is-active", editing);
+      parts().forEach((p) => {
+        let bar = p.querySelector(":scope > .efe-home-bar");
+        if (!editing) { if (bar) bar.remove(); p.removeAttribute("draggable"); return; }
+        if (!bar) {
+          bar = document.createElement("div");
+          bar.className = "efe-home-bar";
+          bar.innerHTML =
+            '<span class="efe-home-grip" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><circle cx="6" cy="4" r="1.2"/><circle cx="10" cy="4" r="1.2"/><circle cx="6" cy="8" r="1.2"/><circle cx="10" cy="8" r="1.2"/><circle cx="6" cy="12" r="1.2"/><circle cx="10" cy="12" r="1.2"/></svg></span>' +
+            '<span class="efe-home-name"></span>' +
+            '<button type="button" data-move="-1" data-efe-silent aria-label="Yukarı taşı" title="Yukarı taşı"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10 8 5.5l4.5 4.5"/></svg></button>' +
+            '<button type="button" data-move="1" data-efe-silent aria-label="Aşağı taşı" title="Aşağı taşı"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6 8 10.5 12.5 6"/></svg></button>' +
+            '<button type="button" class="efe-home-eye" data-efe-silent role="switch"></button>';
+          bar.querySelector(".efe-home-name").textContent = p.dataset.title || p.dataset.part;
+          bar.addEventListener("click", (event) => {
+            const button = event.target.closest("button");
+            if (!button) return;
+            if (button.dataset.move) {
+              const sib = button.dataset.move === "-1" ? p.previousElementSibling : p.nextElementSibling;
+              if (sib) { button.dataset.move === "-1" ? sib.before(p) : sib.after(p); save(); efe.sound && efe.sound.play("tick"); }
+            } else {
+              const off = !isHidden(p.dataset.part);
+              setHidden(p.dataset.part, off);
+              efe.sound && efe.sound.play(off ? "remove" : "switch");
+              refreshEye(p);
+            }
+          });
+          p.prepend(bar);
+        }
+        refreshEye(p);
+        p.setAttribute("draggable", "true");
+      });
+      if (efe.sound) efe.sound.play(editing ? "menu" : "success");
+    }
+    function refreshEye(p) {
+      const eye = p.querySelector(":scope > .efe-home-bar .efe-home-eye");
+      if (!eye) return;
+      const off = isHidden(p.dataset.part);
+      eye.setAttribute("aria-checked", off ? "false" : "true");
+      eye.title = off ? "Göster" : "Gizle";
+      eye.textContent = off ? "Kapalı" : "Açık";
+    }
+    document.addEventListener("dragstart", (e) => {
+      const p = e.target.closest && e.target.closest(".efe-home.is-editing > .efe-home-part");
+      if (!p) return;
+      dragged = p; p.classList.add("is-dragging");
+      try { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", p.dataset.part); } catch (err) { /* ignore */ }
+    });
+    document.addEventListener("dragover", (e) => {
+      if (!dragged) return;
+      const over = e.target.closest && e.target.closest(".efe-home.is-editing > .efe-home-part");
+      if (!over || over === dragged) return;
+      e.preventDefault();
+      const r = over.getBoundingClientRect();
+      if (e.clientY < r.top + r.height / 2) over.before(dragged); else over.after(dragged);
+    });
+    document.addEventListener("dragend", () => {
+      if (!dragged) return;
+      dragged.classList.remove("is-dragging"); dragged = null; save();
+      if (efe.sound) efe.sound.play("tick");
+    });
+    return { apply: apply, edit: edit, hidden: isHidden, setHidden: setHidden, reset() { write({ order: [], hidden: [] }); apply(); } };
+  })();
+  efe.homeLayout = homeLayout;
+  homeLayout.apply();
+
+  // Home page suggestions bar. "Not interested" titles are kept in this browser and sent with every request.
+  efe.oneriler = (function () {
+    const NOPE = "efe-ilgilenmiyorum";
+    const nope = () => { try { return JSON.parse(localStorage.getItem(NOPE) || "[]"); } catch (e) { return []; } };
+    const slot = () => document.querySelector(".efe-oneriler-slot");
+    const api = {
+      on: () => !homeLayout.hidden("oneriler"),
+      set(on) { homeLayout.setHidden("oneriler", !on); if (efe.sound) efe.sound.play(on ? "switch" : "remove"); },
+      // How many posters fit in one row of the bar (7rem cards, .75rem gaps, 1rem padding each side).
+      fit() {
+        const el = slot();
+        const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+        const width = (el && el.clientWidth ? el.clientWidth : window.innerWidth) - 2 * rem;
+        return Math.max(2, Math.min(24, Math.floor((width + 0.75 * rem) / (7.75 * rem))));
+      },
+      query(extra) {
+        const p = new URLSearchParams(extra || {});
+        p.set("adet", String(api.fit()));
+        const hidden = nope();
+        if (hidden.length) p.set("gizli", hidden.slice(-400).join(","));
+        return (slot() ? slot().dataset.endpoint : "/oneriler") + "?" + p.toString();
+      },
+      load(start) {
+        const el = slot();
+        if (!el || !window.htmx) return;
+        htmx.ajax("GET", api.query({ bas: String(start || 0) }), { target: el, swap: "innerHTML" });
+      },
+      // "X gibi": that favourite's suggestions in a second row; pressing it again (or the arrow) closes it.
+      why(button) {
+        const row = document.querySelector("[data-efe-oneri-kaynak]");
+        if (!row) return;
+        const seed = button && button.dataset.seed;
+        if (!seed || row.dataset.seed === seed) { row.innerHTML = ""; delete row.dataset.seed; efe.sound && efe.sound.play("tick"); return; }
+        row.dataset.seed = seed;
+        efe.sound && efe.sound.play("slide");
+        htmx.ajax("GET", api.query({ kaynak: seed }), { target: row, swap: "innerHTML" });
+      },
+      dismiss(card) {
+        const key = card.dataset.key;
+        if (!key) return;
+        const list = nope().filter((k) => k !== key);
+        list.push(key);
+        try { localStorage.setItem(NOPE, JSON.stringify(list.slice(-400))); } catch (e) { /* private mode */ }
+        card.classList.add("is-leaving");
+        if (efe.sound) efe.sound.play("remove");
+        const section = card.closest(".efe-oneriler");
+        setTimeout(() => api.load(section ? parseInt(section.dataset.start || "0", 10) : 0), 260);
+      },
+      undoAll() { try { localStorage.removeItem(NOPE); } catch (e) { /* ignore */ } api.load(0); },
+    };
+    // Right-click on a suggestion: open it, or "not interested".
+    document.addEventListener("contextmenu", (event) => {
+      const card = event.target.closest && event.target.closest(".efe-oneri");
+      if (!card || !efe.menu || !efe.menu.show) return;
+      event.preventDefault();
+      efe.menu.show([
+        { header: card.dataset.title || "Öneri" },
+        { label: "Aç", icon: "search", run: () => { window.location.href = card.dataset.url; } },
+        { label: "İlgilenmiyorum", icon: "nope", hint: "bir daha önerme", run: () => api.dismiss(card) },
+      ], event.clientX, event.clientY);
+    });
+    window.addEventListener("efe-oneriler-changed", (e) => { const el = slot(); if (e.detail.on && el && !el.innerHTML.trim()) api.load(0); });
+    return api;
+  })();
+
+  // Live search: while typing in the top bar box, the first results appear underneath with posters.
+  // Enter still opens the full search page; arrow keys pick a result.
+  (function liveSearch() {
+    let timer = null, seq = 0, active = -1;
+    const input = () => document.getElementById("global-search");
+    const close = () => { const b = document.querySelector(".efe-live"); if (b) b.remove(); active = -1; };
+    function render(el, query, results) {
+      close();
+      if (!results.length || el.value.trim() !== query) return;
+      const box = document.createElement("div");
+      box.className = "efe-live";
+      box.setAttribute("role", "listbox");
+      results.forEach((r) => {
+        const a = document.createElement("a");
+        a.href = r.url; a.setAttribute("role", "option");
+        const img = document.createElement("img"); img.alt = ""; img.loading = "lazy"; if (r.image) img.src = r.image;
+        const text = document.createElement("span"); text.style.minWidth = "0";
+        const t = document.createElement("div"); t.className = "efe-live-title"; t.textContent = r.title;
+        const y = document.createElement("div"); y.className = "efe-live-year"; y.textContent = r.year || "";
+        text.append(t, y); a.append(img, text); box.appendChild(a);
+      });
+      const all = document.createElement("a");
+      all.href = "#"; all.className = "efe-live-all"; all.textContent = "Tüm sonuçlar (Enter)";
+      all.addEventListener("click", (e) => { e.preventDefault(); el.form && el.form.requestSubmit(); });
+      box.appendChild(all);
+      el.parentElement.appendChild(box);
+    }
+    function lookup(el) {
+      const query = el.value.trim();
+      if (query.length < 2) { close(); return; }
+      const typeField = el.form && el.form.querySelector('[name="media_type"]');
+      const id = ++seq;
+      fetch("/arama/canli?" + new URLSearchParams({ q: query, tur: typeField ? typeField.value : "tv" }), { credentials: "same-origin" })
+        .then((r) => (r.ok ? r.json() : { results: [] }))
+        .then((data) => { if (id === seq) render(el, query, data.results || []); })
+        .catch(() => {});
+    }
+    document.addEventListener("input", (e) => {
+      if (e.target !== input()) return;
+      e.target.setAttribute("autocomplete", "off");
+      clearTimeout(timer);
+      timer = setTimeout(() => lookup(e.target), 280);
+    });
+    document.addEventListener("keydown", (e) => {
+      const box = document.querySelector(".efe-live");
+      if (!box || e.target !== input()) return;
+      const links = Array.from(box.querySelectorAll("a"));
+      if (e.key === "Escape") { close(); return; }
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        active = (active + (e.key === "ArrowDown" ? 1 : -1) + links.length) % links.length;
+        links.forEach((a, i) => a.classList.toggle("is-active", i === active));
+      } else if (e.key === "Enter" && active >= 0 && links[active]) {
+        e.preventDefault(); links[active].click();
+      }
+    });
+    document.addEventListener("click", (e) => { if (!e.target.closest(".efe-live") && e.target !== input()) close(); });
+    document.addEventListener("htmx:beforeRequest", close);
+  })();
 
   // Back / forward buttons next to the logo. The Navigation API (where available) says whether there is
   // somewhere to go; otherwise both stay enabled.

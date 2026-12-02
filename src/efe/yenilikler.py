@@ -13,6 +13,18 @@ SHOW_DAYS = 21
 
 ENTRIES = [
     {
+        "id": "2026-12-03a-1.0.10",
+        "surum": "1.0.10",
+        "date": date(2026, 12, 3),
+        "title": "efeTrack 1.0.10: öneriler, canlı arama, kendi ana sayfan",
+        "items": [
+            ("✨", "Ana sayfada \"Senin için öneriler\": beğendiğin film ve dizilere benzeyenler. Karıştır düğmesi yeni öneriler getirir; \"… gibi\" yazısına basınca o yapımdan gelen diğer öneriler açılır; sağ tıkla \"İlgilenmiyorum\" de, bir daha önerilmez."),
+            ("🧩", "Ana sayfayı düzenle: \"Düzenle\"ye bas, bölümleri sürükleyerek ya da oklarla sırala, istemediğini kapat."),
+            ("🔎", "Canlı arama: yazarken ilk sonuçlar afişleriyle aşağıda belirir; oklarla seç, Enter'la aç."),
+            ("⬅️", "Logonun yanında geri / ileri okları (basılı tut ya da sağ tıkla: geçmiş listesi). Logoya basınca kenar çubuğu daralır, genişler."),
+        ],
+    },
+    {
         "id": "2026-12-02f-1.0.9",
         "surum": "1.0.9",
         "date": date(2026, 12, 2),
