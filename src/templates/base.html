@@ -134,7 +134,22 @@
   <body>
     <div id="efe-snow" aria-hidden="true"></div>
     <div id="efe-xmas-lights" aria-hidden="true"></div>
-    <button type="button" id="efe-xmas-music" data-efe-silent aria-label="Noel şarkısı"><span class="note" aria-hidden="true">♪</span><span class="label">Noel</span></button>
+    <div id="efe-xmas-music" role="region" aria-label="Noel müziği">
+      <div class="efe-xm-panel" hidden>
+        <div class="efe-xm-kicker">Noel müziği</div>
+        <div class="efe-xm-title" data-xm="title">Sessiz Gece</div>
+        <div class="efe-xm-row">
+          <button type="button" data-xm="prev" data-efe-silent aria-label="Önceki şarkı" title="Önceki şarkı"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2.5h1.6v11H3zM13.5 2.8v10.4L5.6 8z"/></svg></button>
+          <button type="button" data-xm="toggle" data-efe-silent aria-label="Çal" title="Çal / durdur"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path class="play" d="M4.5 2.6v10.8L13 8z"/><path class="pause" d="M4 2.8h2.8v10.4H4zM9.2 2.8H12v10.4H9.2z" style="display:none"/></svg></button>
+          <button type="button" data-xm="next" data-efe-silent aria-label="Sonraki şarkı" title="Sonraki şarkı"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M11.4 2.5H13v11h-1.6zM2.5 2.8v10.4L10.4 8z"/></svg></button>
+        </div>
+        <label class="efe-xm-vol" title="Müzik sesi">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 6h2.5l3.5-3v10L5 10H2.5z" fill="currentColor" stroke="none"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.8a6 6 0 0 1 0 8.4"/></svg>
+          <input type="range" min="0" max="100" step="1" data-xm="volume" aria-label="Müzik sesi">
+        </label>
+      </div>
+      <button type="button" class="efe-xm-pill" data-efe-silent aria-expanded="false" aria-label="Noel müziği"><span class="note" aria-hidden="true">♪</span><span class="label">Noel</span></button>
+    </div>
     <div id="efe-fx-aurora" class="efe-fx" aria-hidden="true"></div>
     <div id="efe-fx-stars" class="efe-fx" aria-hidden="true"></div>
     <div id="efe-fx-rain" class="efe-fx" aria-hidden="true"></div>
@@ -559,6 +574,7 @@
     </script>
 
     <script src="{% static 'js/efe.js' %}{% get_static_file_mtime 'js/efe.js' %}"></script>
+    <script src="{% static 'js/efe-noel-muzik.js' %}{% get_static_file_mtime 'js/efe-noel-muzik.js' %}"></script>
     <script src="{% static 'js/efe-ui.js' %}{% get_static_file_mtime 'js/efe-ui.js' %}"></script>
     <script src="{% static 'js/mediaStatusDateHandler.js' %}{% get_static_file_mtime 'js/mediaStatusDateHandler.js' %}"></script>
     <script src="{% static 'js/searchShortcut.js' %}{% get_static_file_mtime 'js/searchShortcut.js' %}"></script>

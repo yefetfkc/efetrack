@@ -292,6 +292,7 @@ def preferences(request):
                     ("soft", _("Soft"), _("Gentle clicks and chimes")),
                     ("mechanical", _("Mechanical"), _("Keyboard clacks and a desk bell")),
                     ("retro", _("Retro"), _("8-bit blips")),
+                    ("xmas", "Noel", "Çanlar ve kızak zilleri"),
                 ],
                 "notification_center_day_choices": NOTIFICATION_CENTER_DAY_CHOICES,
             },

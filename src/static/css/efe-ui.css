@@ -258,21 +258,43 @@ html[data-tone="xmas"] .h-full.rounded-full.bg-indigo-500 {
 .efe-xmas-star { position: absolute; right: 6px; top: 4px; font-size: 11px; line-height: 1; color: #f5c451;
   text-shadow: 0 0 6px rgba(245,196,81,.7); }
 
-/* Music box pill (bottom right): countdown to Christmas and play / pause */
+/* Christmas music (bottom right): a small pill with the countdown; pressing it opens a tiny player
+   (song, previous / play / next, volume). Quiet colours, no borders, so it stays out of the way. */
 #efe-xmas-music { display: none; }
 html[data-tone="xmas"] #efe-xmas-music {
-  position: fixed; right: 14px; bottom: 14px; z-index: 45; display: inline-flex; align-items: center; gap: .45rem;
-  padding: .4rem .75rem .4rem .6rem; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1;
-  color: #f6fbf7; background: rgba(11,33,23,.72); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-  box-shadow: 0 4px 18px rgba(0,0,0,.28); cursor: pointer; border: 0; user-select: none; transition: transform .15s;
+  position: fixed; right: 14px; bottom: 14px; z-index: 45; display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
 }
-html[data-tone="xmas"] #efe-xmas-music:hover { transform: translateY(-1px); }
-#efe-xmas-music .note { display: inline-block; color: #f5c451; width: 1em; text-align: center; }
-#efe-xmas-music.is-off { opacity: .6; }
-#efe-xmas-music.is-off .note { color: #9ca3af; text-decoration: line-through; }
-#efe-xmas-music.is-playing .note { animation: efe-xmas-bob 0.8s ease-in-out infinite; }
+.efe-xm-pill {
+  display: inline-flex; align-items: center; gap: .45rem; padding: .38rem .7rem .38rem .55rem; border-radius: 999px;
+  font-size: 12px; font-weight: 600; line-height: 1; color: rgba(246,251,247,.85); background: rgba(11,33,23,.62);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 4px 16px rgba(0,0,0,.22);
+  cursor: pointer; border: 0; user-select: none; transition: transform .15s, color .15s; opacity: .8;
+}
+.efe-xm-pill:hover, #efe-xmas-music.is-open .efe-xm-pill { transform: translateY(-1px); color: #fff; opacity: 1; }
+.efe-xm-pill .note { display: inline-block; color: #f5c451; width: 1em; text-align: center; }
+#efe-xmas-music.is-off .efe-xm-pill .note { color: #9ca3af; }
+#efe-xmas-music.is-playing .efe-xm-pill .note { animation: efe-xmas-bob 0.8s ease-in-out infinite; }
 @keyframes efe-xmas-bob { 0%, 100% { transform: translateY(0) rotate(-8deg); } 50% { transform: translateY(-3px) rotate(8deg); } }
-@media (prefers-reduced-motion: reduce) { #efe-xmas-music.is-playing .note { animation: none; } }
+.efe-xm-panel {
+  width: 214px; padding: .7rem .8rem .75rem; border-radius: 14px; color: #f6fbf7; background: rgba(11,33,23,.86);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 10px 30px rgba(0,0,0,.35);
+  transform-origin: 100% 100%; animation: efe-xm-pop .16s ease-out;
+}
+.efe-xm-panel[hidden] { display: none; }
+@keyframes efe-xm-pop { from { opacity: 0; transform: translateY(4px) scale(.97); } to { opacity: 1; transform: none; } }
+.efe-xm-kicker { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: rgba(245,196,81,.85); }
+.efe-xm-title { margin-top: 2px; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.efe-xm-row { display: flex; align-items: center; justify-content: center; gap: .9rem; margin: .55rem 0 .5rem; }
+.efe-xm-row button { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border: 0;
+  border-radius: 999px; background: transparent; color: rgba(246,251,247,.8); cursor: pointer; transition: background .15s, color .15s; }
+.efe-xm-row button:hover { background: rgba(255,255,255,.08); color: #fff; }
+.efe-xm-row button[data-xm="toggle"] { width: 36px; height: 36px; color: #0b2117; background: #f5c451; }
+.efe-xm-row button[data-xm="toggle"]:hover { background: #ffd76a; color: #0b2117; }
+.efe-xm-row svg { width: 15px; height: 15px; }
+.efe-xm-vol { display: flex; align-items: center; gap: .5rem; color: rgba(246,251,247,.6); }
+.efe-xm-vol svg { width: 14px; height: 14px; flex: none; }
+.efe-xm-vol input { flex: 1; min-width: 0; accent-color: #f5c451; height: 14px; }
+@media (prefers-reduced-motion: reduce) { #efe-xmas-music .efe-xm-pill .note, .efe-xm-panel { animation: none; } }
 @media (max-width: 1023px) { html[data-tone="xmas"] #efe-xmas-music { bottom: calc(14px + env(safe-area-inset-bottom)); } }
 
 /* ------------------------------------------------------------------ */

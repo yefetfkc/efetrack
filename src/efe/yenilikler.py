@@ -13,6 +13,18 @@ SHOW_DAYS = 21
 
 ENTRIES = [
     {
+        "id": "2026-12-02c-1.0.6",
+        "surum": "1.0.6",
+        "date": date(2026, 12, 2),
+        "title": "efeTrack 1.0.6: kesintisiz Noel müziği, Noel sesleri",
+        "items": [
+            ("🎵", "Mac uygulamasında Noel müziği sayfa değiştirince artık kesilmiyor. Tarayıcıda her sayfa yeniden yüklendiği için kaldığı yerden devam ediyor."),
+            ("🎚️", "Sağ alttaki Noel düğmesine basınca küçük bir çalar açılır: şarkının adı, önceki / çal / sonraki ve müziğin kendi ses ayarı."),
+            ("🎶", "Yeni şarkı: Deck the Halls. Artık dört şarkı sırayla çalıyor."),
+            ("🔔", "Noel ses paketi: tıklamalarda küçük çanlar, sayfa geçişlerinde kızak zilleri, bir şeyi bitirince Jingle Bells. Noel temasında kendiliğinden; Tercihler → Ses paketi'nden de seçilebilir."),
+        ],
+    },
+    {
         "id": "2026-12-02b-1.0.5",
         "surum": "1.0.5",
         "date": date(2026, 12, 2),

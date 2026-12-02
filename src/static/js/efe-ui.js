@@ -329,7 +329,7 @@
     ["manrope", "Manrope"], ["nunito", "Nunito"], ["figtree", "Figtree"],
     ["mono", "JetBrains Mono"],
   ];
-  const PACKS = [["soft", "Yumuşak"], ["mechanical", "Mekanik"], ["retro", "Retro"]];
+  const PACKS = [["soft", "Yumuşak"], ["mechanical", "Mekanik"], ["retro", "Retro"], ["xmas", "Noel"]];
   const SETTINGS = [
     ["/settings/account", "Hesap ayarları"], ["/settings/preferences", "Tercihler"],
     ["/settings/notifications", "Bildirim ayarları"], ["/settings/integrations", "Entegrasyonlar"],
@@ -1240,182 +1240,79 @@
     },
   };
 
-  // Christmas music (Noel theme): soft background carols — Silent Night, Jingle Bells and We Wish You a
-  // Merry Christmas (all public domain) — played by a small music box synthesised with Web Audio (no files).
-  // On by default in the Christmas theme, quietly; the pill (bottom right) and Preferences switch it off.
-  // Browsers allow sound only after a click or key press, so it starts with the first one; the song goes
-  // on from where it was on the next page.
+  // Christmas music controls (Noel theme). The music itself is efe-noel-muzik.js. In browsers it runs in
+  // this page and goes on from where the previous page stopped; in the macOS app it runs in a hidden view of
+  // the app that never navigates, so it does not stop at all between pages.
   (function xmasMusic() {
-    const button = document.getElementById("efe-xmas-music");
-    if (!button) return;
+    const box = document.getElementById("efe-xmas-music");
+    if (!box || !window.EfeNoelMuzik) return;
     const root = document.documentElement;
-    const HZ = { C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.0, A4: 440.0, B4: 493.88,
-                 C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99,
-                 C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.0, A3: 220.0 };
-    const SONGS = [
-      { beat: 0.32, bar: 6, lead: 0, sleigh: false, // Silent Night (6/8, in eighths)
-        melody: "G4 1.5 A4 .5 G4 1 E4 3 G4 1.5 A4 .5 G4 1 E4 3 D5 2 D5 1 B4 3 C5 2 C5 1 G4 3 " +
-                "A4 2 A4 1 C5 1.5 B4 .5 A4 1 G4 1.5 A4 .5 G4 1 E4 3 A4 2 A4 1 C5 1.5 B4 .5 A4 1 G4 1.5 A4 .5 G4 1 E4 3 " +
-                "D5 2 D5 1 F5 1.5 D5 .5 B4 1 C5 3 E5 3 C5 1.5 G4 .5 E4 1 G4 1.5 F4 .5 D4 1 C4 6 - 6",
-        bass: "C3 C3 G3 C3 F3 C3 F3 C3 G3 C3 G3 C3" },
-      { beat: 0.4, bar: 4, lead: 0, sleigh: true, // Jingle Bells (refrain), unhurried
-        melody: "E5 1 E5 1 E5 2 E5 1 E5 1 E5 2 E5 1 G5 1 C5 1.5 D5 .5 E5 4 F5 1 F5 1 F5 1.5 F5 .5 F5 1 E5 1 E5 1 E5 .5 E5 .5 " +
-                "E5 1 D5 1 D5 1 E5 1 D5 2 G5 2 E5 1 E5 1 E5 2 E5 1 E5 1 E5 2 E5 1 G5 1 C5 1.5 D5 .5 E5 4 " +
-                "F5 1 F5 1 F5 1.5 F5 .5 F5 1 E5 1 E5 1 E5 .5 E5 .5 G5 1 G5 1 F5 1 D5 1 C5 4 - 4",
-        bass: "C3 C3 C3 C3 F3 C3 G3 G3 C3 C3 C3 C3 F3 C3 G3 C3" },
-      { beat: 0.46, bar: 3, lead: 1, sleigh: false, // We Wish You a Merry Christmas
-        melody: "G4 1 C5 1 C5 .5 D5 .5 C5 .5 B4 .5 A4 1 A4 1 A4 1 D5 1 D5 .5 E5 .5 D5 .5 C5 .5 B4 1 G4 1 " +
-                "G4 1 E5 1 E5 .5 F5 .5 E5 .5 D5 .5 C5 1 A4 1 G4 .5 G4 .5 A4 1 D5 1 B4 1 C5 3 - 6",
-        bass: "C3 F3 D3 G3 E3 A3 G3 C3" },
-    ];
+    const pill = box.querySelector(".efe-xm-pill");
+    const panel = box.querySelector(".efe-xm-panel");
+    const slider = box.querySelector('[data-xm="volume"]');
+    const KEY = "efe-xmas-music", VOL = "efe-xmas-music-vol", POS = "efe-xmas-music-pos";
+    const get = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
+    const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } };
+    const wanted = () => get(KEY, "on") !== "off";
+    const isXmas = () => root.dataset.tone === "xmas";
+    const vol = () => { const v = parseInt(get(VOL, "35"), 10); return isNaN(v) ? 35 : Math.max(0, Math.min(100, v)); };
 
-    // One loop: every note as { t (seconds), f, d, kind }.
-    const events = [];
-    let offset = 0;
-    SONGS.forEach((song) => {
-      const parts = song.melody.trim().split(/\s+/);
-      let beats = 0;
-      for (let i = 0; i < parts.length; i += 2) {
-        const length = parseFloat(parts[i + 1]);
-        if (parts[i] !== "-") events.push({ t: offset + beats * song.beat, f: HZ[parts[i]], d: length * song.beat, kind: "bell" });
-        beats += length;
-      }
-      song.bass.split(" ").forEach((note, bar) => {
-        const start = song.lead + bar * song.bar;
-        events.push({ t: offset + start * song.beat, f: HZ[note], d: song.bar * song.beat, kind: "pad" });
-      });
-      if (song.sleigh) {
-        for (let b = 1; b < beats - 4; b += 2) events.push({ t: offset + b * song.beat, kind: "sleigh" });
-      }
-      offset += beats * song.beat;
-    });
-    const LOOP = offset;
-
-    let ctx = null, out = null, noise = null, startAt = 0, scheduled = 0, timer = null, playing = false;
-    const KEY = "efe-xmas-music", POS = "efe-xmas-music-pos";
-
-    function wanted() { try { return localStorage.getItem(KEY) !== "off"; } catch (e) { return true; } }
-    function remember(on) { try { localStorage.setItem(KEY, on ? "on" : "off"); } catch (e) { /* private mode */ } }
-    function isXmas() { return root.dataset.tone === "xmas"; }
-    // Background level: well under the interface sounds, follows the main volume (0 = silent).
-    function level() {
-      const v = parseInt(root.dataset.volume || "60", 10);
-      return Math.max(0, Math.min(1, (isNaN(v) ? 60 : v) / 100)) * 0.2 + 0.0001;
-    }
-
-    function setup() {
-      if (ctx) return ctx;
-      const Context = window.AudioContext || window.webkitAudioContext;
-      if (!Context) return null;
-      ctx = new Context();
-      out = ctx.createGain();
-      out.gain.value = level();
-      const warm = ctx.createBiquadFilter();
-      warm.type = "lowpass"; warm.frequency.value = 3800;
-      out.connect(warm); warm.connect(ctx.destination);
-      // A soft echo for a bit of room.
-      const echo = ctx.createDelay(1); echo.delayTime.value = 0.29;
-      const feedback = ctx.createGain(); feedback.gain.value = 0.28;
-      const wet = ctx.createGain(); wet.gain.value = 0.22;
-      out.connect(echo); echo.connect(feedback); feedback.connect(echo); echo.connect(wet); wet.connect(warm);
-      noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.25), ctx.sampleRate);
-      const data = noise.getChannelData(0);
-      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
-      return ctx;
-    }
-
-    function envelope(time, peak, attack, length) {
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, time);
-      g.gain.exponentialRampToValueAtTime(peak, time + attack);
-      g.gain.exponentialRampToValueAtTime(0.0001, time + length);
-      g.connect(out);
-      return g;
-    }
-
-    function play(e, time) {
-      if (e.kind === "bell") { // music box: a sine plus two soft, quickly fading overtones
-        [[1, 0.42, 0.012], [2, 0.1, 0.006], [3.01, 0.035, 0.004]].forEach(([mult, gain, attack]) => {
-          const length = Math.max(0.6, e.d * 2) / mult;
-          const o = ctx.createOscillator();
-          o.type = "sine"; o.frequency.value = e.f * mult;
-          o.connect(envelope(time, gain, attack, length)); o.start(time); o.stop(time + length + 0.05);
-        });
-      } else if (e.kind === "pad") { // warm, slow-swelling chord root and fifth underneath
-        [[1, 0.14], [1.5, 0.06], [2, 0.05]].forEach(([mult, gain]) => {
-          const o = ctx.createOscillator();
-          o.type = "sine"; o.frequency.value = e.f * mult;
-          o.connect(envelope(time, gain, Math.min(0.35, e.d / 4), e.d * 0.98)); o.start(time); o.stop(time + e.d + 0.05);
-        });
-      } else if (e.kind === "sleigh") {
-        const src = ctx.createBufferSource();
-        src.buffer = noise;
-        const high = ctx.createBiquadFilter();
-        high.type = "highpass"; high.frequency.value = 7500;
-        src.connect(high); high.connect(envelope(time, 0.025, 0.004, 0.14)); src.start(time); src.stop(time + 0.2);
-      }
-    }
-
-    function tick() {
-      if (!ctx) return;
-      const video = document.querySelector('iframe[src*="youtube"], video');
-      out.gain.setTargetAtTime(video ? 0.0001 : level(), ctx.currentTime, video ? 0.15 : 0.6);
-      const horizon = ctx.currentTime - startAt + 0.5;
-      for (let k = Math.floor(scheduled / LOOP); k <= Math.floor(horizon / LOOP); k++) {
-        events.forEach((e) => {
-          const at = k * LOOP + e.t;
-          if (at >= scheduled && at < horizon) play(e, startAt + at);
-        });
-      }
-      scheduled = horizon;
-    }
-
-    function position() { return ctx ? ((ctx.currentTime - startAt) % LOOP + LOOP) % LOOP : 0; }
-
-    function savePosition() {
-      if (!playing || !ctx) return;
-      try { sessionStorage.setItem(POS, JSON.stringify({ pos: position(), at: Date.now() })); } catch (e) { /* private mode */ }
-    }
+    let state = { playing: false, track: 0, title: EfeNoelMuzik.titles[0], volume: vol() / 100 };
 
     function savedPosition() {
       try {
         const saved = JSON.parse(sessionStorage.getItem(POS) || "null");
-        if (saved && Date.now() - saved.at < 10 * 60 * 1000) return Math.max(0, saved.pos - 0.15);
+        if (saved && Date.now() - saved.at < 10 * 60 * 1000) return saved;
       } catch (e) { /* ignore */ }
-      return 0;
+      return null;
     }
 
-    function start() {
-      if (playing || !isXmas() || !setup()) return;
-      const mine = ctx;
-      const begin = () => {
-        if (playing || ctx !== mine || !isXmas()) return;
-        playing = true;
-        startAt = ctx.currentTime + 0.05 - savedPosition();
-        scheduled = ctx.currentTime + 0.05 - startAt;
-        out.gain.setValueAtTime(0.0001, ctx.currentTime);
-        out.gain.setTargetAtTime(level(), ctx.currentTime, 0.6); // fade in
-        tick();
-        timer = window.setInterval(tick, 120);
-        render();
+    // Browsers allow sound only after a click or key press: wait for one that really unlocks it.
+    const EVENTS = ["pointerdown", "touchend", "click", "keydown"];
+    let waiting = false;
+    function waitForGesture() {
+      if (waiting) return;
+      waiting = true;
+      const done = () => { waiting = false; EVENTS.forEach((name) => document.removeEventListener(name, go, true)); };
+      const go = (event) => {
+        if (event && event.target && event.target.closest && event.target.closest("#efe-xmas-music")) return;
+        if (!wanted() || !isXmas()) { done(); return; }
+        engine().play().then((ok) => { if (ok) done(); });
       };
-      if (ctx.state === "running") begin();
-      else ctx.resume().then(() => { if (ctx === mine && ctx.state === "running") begin(); }).catch(() => {});
+      EVENTS.forEach((name) => document.addEventListener(name, go, true));
     }
 
-    function stop() {
-      if (ctx && !playing) { ctx.close().catch(() => {}); ctx = null; out = null; render(); return; }
-      if (!playing) return;
-      savePosition();
-      playing = false;
-      window.clearInterval(timer);
-      out.gain.cancelScheduledValues(ctx.currentTime);
-      out.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.15);
-      const old = ctx;
-      window.setTimeout(() => { old.close().catch(() => {}); }, 700);
-      ctx = null; out = null;
-      render();
+    // Where the music plays: the Mac app's own player, or one in this page.
+    const native = !!(window.efeDesktop && window.efeDesktop.music);
+    const post = (m) => { try { window.webkit.messageHandlers.efe.postMessage(m); } catch (e) { /* not the app */ } };
+    let local = null;
+    function engine() {
+      if (!local) {
+        local = EfeNoelMuzik.create({ volume: vol() / 100, onChange: update });
+        const saved = savedPosition();
+        if (saved) local.seek(saved.track, saved.t);
+      }
+      return local;
     }
+    const backend = native ? {
+      sync(want) { post({ type: "music", cmd: "sync", want: !!want, volume: vol() / 100 }); },
+      cmd(name, value) { post({ type: "music", cmd: name, value: value === undefined ? null : value }); },
+    } : {
+      sync(want) {
+        if (!want) { if (local) local.pause(); return; }
+        const p = engine();
+        // Some browsers keep the start request pending until a click: listen for one right away.
+        if (!p.unlocked()) waitForGesture();
+        p.play();
+      },
+      cmd(name, value) {
+        const p = engine();
+        if (name === "next") p.next();
+        else if (name === "prev") p.prev();
+        else if (name === "volume") p.setVolume(value);
+        else if (name === "duck") p.duck(value);
+      },
+    };
 
     function countdown() {
       const now = new Date();
@@ -1430,50 +1327,78 @@
     }
 
     function render() {
-      button.classList.toggle("is-playing", playing);
-      button.classList.toggle("is-off", !wanted());
-      button.querySelector(".note").textContent = playing ? "♫" : "♪";
-      button.querySelector(".label").textContent = countdown();
-      const title = !wanted() ? "Noel müziğini aç" : playing ? "Noel müziğini kapat" : "Noel müziği ilk tıklamada başlar · kapatmak için bas";
-      button.title = title;
-      button.setAttribute("aria-label", title);
-      button.setAttribute("aria-pressed", wanted() ? "true" : "false");
+      box.classList.toggle("is-playing", !!state.playing);
+      box.classList.toggle("is-off", !wanted());
+      pill.querySelector(".note").textContent = state.playing ? "♫" : "♪";
+      pill.querySelector(".label").textContent = countdown();
+      pill.title = state.playing ? "Çalıyor: " + state.title : "Noel müziği";
+      box.querySelector('[data-xm="title"]').textContent = state.title || "";
+      const toggle = box.querySelector('[data-xm="toggle"]');
+      toggle.querySelector(".play").style.display = state.playing ? "none" : "";
+      toggle.querySelector(".pause").style.display = state.playing ? "" : "none";
+      toggle.setAttribute("aria-label", state.playing ? "Durdur" : "Çal");
+      if (document.activeElement !== slider) slider.value = String(vol());
+    }
+
+    function update(next) {
+      state = Object.assign({}, state, next || {});
+      render();
     }
 
     function set(on) {
-      remember(on);
-      if (on) arm(); else stop();
+      put(KEY, on ? "on" : "off");
+      backend.sync(on && isXmas());
+      if (!on && !native && local) local.pause();
       render();
       window.dispatchEvent(new CustomEvent("efe-xmas-music-changed", { detail: { on: !!on } }));
     }
-    efe.xmasMusic = { on: wanted, playing: () => playing, set };
+    efe.xmasMusic = { on: wanted, set: set, playing: () => !!state.playing };
 
-    button.addEventListener("click", () => set(!wanted()));
-
-    // Browsers start sound only after a click or key press: wait for one that really unlocks it.
-    const EVENTS = ["pointerdown", "touchend", "click", "keydown"];
-    let waiting = false;
-    function waitForGesture() {
-      if (waiting) return;
-      waiting = true;
-      const done = () => { waiting = false; EVENTS.forEach((name) => document.removeEventListener(name, go, true)); };
-      const go = (event) => {
-        if (event && event.target && event.target.closest && event.target.closest("#efe-xmas-music")) return;
-        if (!wanted() || !isXmas() || playing) { done(); return; }
-        start();
-        if (playing) done();
-      };
-      EVENTS.forEach((name) => document.addEventListener(name, go, true));
+    // Panel: opens from the pill, closes on a click elsewhere or Esc.
+    function open(show) {
+      panel.hidden = !show;
+      box.classList.toggle("is-open", show);
+      pill.setAttribute("aria-expanded", show ? "true" : "false");
+      if (show && efe.sound) efe.sound.play("menu");
     }
-    function arm() { if (wanted() && isXmas()) { start(); if (!playing) waitForGesture(); } }
-    arm();
-
-    window.addEventListener("efe-theme-changed", () => { if (!isXmas()) stop(); else arm(); render(); });
-    window.addEventListener("pagehide", savePosition);
-    document.addEventListener("visibilitychange", () => {
-      if (!ctx) return;
-      if (document.visibilityState === "hidden") ctx.suspend().catch(() => {}); else if (playing) ctx.resume().catch(() => {});
+    pill.addEventListener("click", () => open(panel.hidden));
+    document.addEventListener("click", (e) => { if (!panel.hidden && !box.contains(e.target)) open(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) open(false); });
+    box.querySelector('[data-xm="toggle"]').addEventListener("click", () => set(!state.playing));
+    box.querySelector('[data-xm="next"]').addEventListener("click", () => backend.cmd("next"));
+    box.querySelector('[data-xm="prev"]').addEventListener("click", () => backend.cmd("prev"));
+    slider.addEventListener("input", () => {
+      put(VOL, slider.value);
+      backend.cmd("volume", parseInt(slider.value, 10) / 100);
     });
+
+    // Quiet while a trailer (YouTube) or a video is on the page.
+    let ducked = false;
+    setInterval(() => {
+      const video = !!document.querySelector('iframe[src*="youtube"], video');
+      if (video !== ducked) { ducked = video; backend.cmd("duck", video); }
+    }, 1000);
+
+    if (native) window.addEventListener("efe-music-state", (e) => update(e.detail));
+    window.addEventListener("efe-theme-changed", () => backend.sync(wanted() && isXmas()));
+    window.addEventListener("pagehide", () => {
+      if (!local) return;
+      const s = local.state();
+      if (s.playing) try { sessionStorage.setItem(POS, JSON.stringify({ track: s.track, t: s.position, at: Date.now() })); } catch (e) { /* ignore */ }
+    });
+    if (!native) {
+      document.addEventListener("visibilitychange", () => {
+        if (!local) return;
+        if (document.visibilityState === "hidden") {
+          const s = local.state();
+          if (s.playing) try { sessionStorage.setItem(POS, JSON.stringify({ track: s.track, t: s.position, at: Date.now() })); } catch (e) { /* ignore */ }
+          local.pause();
+        } else if (wanted() && isXmas()) {
+          local.play();
+        }
+      });
+    }
+    backend.sync(wanted() && isXmas());
     render();
   })();
 })();

@@ -525,11 +525,92 @@
     },
   };
 
-  const PACKS = { soft: SOFT, mechanical: MECHANICAL, retro: RETRO };
+  /* Christmas: small bells (a sine with the inharmonic overtones of a real bell), sleigh-bell shakes
+     and short carol motifs. Used by itself in the Christmas theme, or chosen as a pack. */
+  function bell(ctx, frequency, options) {
+    const o = options || {};
+    const duration = o.duration || 0.5, gain = o.gain || 0.1, delay = o.delay || 0;
+    tone(ctx, { from: frequency, duration: duration, type: "sine", gain: gain, delay: delay, attack: 0.004 });
+    tone(ctx, { from: frequency * 2.76, duration: duration * 0.45, type: "sine", gain: gain * 0.22, delay: delay, attack: 0.003 });
+    tone(ctx, { from: frequency * 5.4, duration: duration * 0.2, type: "sine", gain: gain * 0.07, delay: delay, attack: 0.002 });
+  }
+  function sleigh(ctx, options) {
+    const o = options || {};
+    for (let index = 0; index < (o.count || 3); index += 1) {
+      noise(ctx, { freq: 8200 + index * 500, q: 5, duration: 0.022, gain: (o.gain || 0.1) * (1 - index * 0.18), delay: (o.delay || 0) + index * 0.032 });
+    }
+  }
+
+  const XMAS = {
+    /* a tiny glass "ting" */
+    click(ctx) {
+      noise(ctx, { freq: 7200, q: 3, duration: 0.008, gain: 0.1 });
+      bell(ctx, 2637, { duration: 0.12, gain: 0.035 });
+    },
+    /* page change: a short shake of sleigh bells */
+    nav(ctx) {
+      sleigh(ctx, { count: 3, gain: 0.11 });
+      bell(ctx, 1568, { duration: 0.18, gain: 0.04, delay: 0.02 });
+    },
+    tap(ctx) {
+      bell(ctx, 1976, { duration: 0.1, gain: 0.04 });
+    },
+    menu(ctx) {
+      bell(ctx, 1568, { duration: 0.18, gain: 0.04 });
+      bell(ctx, 2093, { duration: 0.22, gain: 0.035, delay: 0.05 });
+    },
+    switch(ctx) {
+      bell(ctx, 1318.5, { duration: 0.25, gain: 0.07 });
+      bell(ctx, 1760, { duration: 0.35, gain: 0.06, delay: 0.07 });
+    },
+    tick(ctx) {
+      noise(ctx, { freq: 8800, q: 5, duration: 0.008, gain: 0.1 });
+    },
+    slide(ctx) {
+      sleigh(ctx, { count: 4, gain: 0.08 });
+    },
+    /* added to the list: two bells, a fifth apart */
+    success(ctx) {
+      bell(ctx, 783.99, { duration: 0.5, gain: 0.11 });
+      bell(ctx, 1174.66, { duration: 0.8, gain: 0.1, delay: 0.1 });
+      sleigh(ctx, { count: 2, gain: 0.05, delay: 0.1 });
+    },
+    /* finished something: "Jingle bells, jingle bells" opening on bells, with sleigh bells */
+    complete(ctx) {
+      [[659.25, 0], [659.25, 0.13], [659.25, 0.26], [659.25, 0.52], [659.25, 0.65], [659.25, 0.78]].forEach(([frequency, delay]) => {
+        bell(ctx, frequency * 2, { duration: 0.35, gain: 0.07, delay: delay });
+      });
+      [0, 0.26, 0.52, 0.78].forEach((delay) => sleigh(ctx, { count: 3, gain: 0.07, delay: delay }));
+    },
+    remove(ctx) {
+      bell(ctx, 1046.5, { duration: 0.3, gain: 0.07 });
+      bell(ctx, 783.99, { duration: 0.45, gain: 0.07, delay: 0.1 });
+    },
+    error(ctx) {
+      bell(ctx, 392, { duration: 0.35, gain: 0.12 });
+      bell(ctx, 370, { duration: 0.5, gain: 0.1, delay: 0.16 });
+    },
+    /* new episode: a church-like bell, then a higher one */
+    notify(ctx) {
+      bell(ctx, 1046.5, { duration: 1.1, gain: 0.12 });
+      bell(ctx, 1568, { duration: 1.2, gain: 0.08, delay: 0.18 });
+    },
+    /* random pick / celebrations: "We wish you a merry Christmas" on bells */
+    tada(ctx) {
+      [[784, 0], [1046.5, 0.14], [1046.5, 0.28], [1174.66, 0.35], [1046.5, 0.42], [987.77, 0.49], [880, 0.56]].forEach(([frequency, delay]) => {
+        bell(ctx, frequency, { duration: 0.4, gain: 0.07, delay: delay });
+      });
+      sleigh(ctx, { count: 4, gain: 0.07, delay: 0.56 });
+    },
+  };
+
+  const PACKS = { soft: SOFT, mechanical: MECHANICAL, retro: RETRO, xmas: XMAS };
 
   function currentPack() {
     const pack = prefs.get("pack");
-    return PACKS[pack] ? pack : "soft";
+    if (PACKS[pack]) return pack;
+    // The Christmas theme brings its own sounds (unless another pack was chosen).
+    return root.dataset.tone === "xmas" ? "xmas" : "soft";
   }
 
   function playIn(pack, name) {
@@ -577,7 +658,8 @@
     pack: currentPack,
     setPack(pack) {
       if (!PACKS[pack]) return;
-      prefs.set("pack", pack === "soft" ? "" : pack);
+      // Saved even for "soft": an explicit choice wins over the Christmas theme's own sounds.
+      prefs.set("pack", pack);
       sound.play("success");
       window.dispatchEvent(new CustomEvent("efe-sound-changed", { detail: { pack: pack } }));
     },
