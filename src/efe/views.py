@@ -58,6 +58,19 @@ def notifications(request):
 
 
 @require_GET
+def suggestions(request):
+    """Home page suggestions bar (htmx; loaded after the page). ?karistir=1 shows them in a new order."""
+    from efe import oneriler  # noqa: PLC0415
+
+    try:
+        entries = oneriler.shuffled(request.user) if request.GET.get("karistir") else oneriler.cached(request.user)
+    except Exception:  # noqa: BLE001 - the home page must never break
+        logger.exception("Could not build the suggestions bar")
+        entries = []
+    return render(request, "efe/components/oneriler.html", {"entries": entries})
+
+
+@require_GET
 def notifications_menu(request):
     """Return the bell dropdown content (htmx)."""
     center = notification_center.build(request.user)

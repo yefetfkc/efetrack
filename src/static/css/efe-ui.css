@@ -457,6 +457,16 @@ html.light .efe-palette-backdrop { background: rgb(15 23 42 / .18); }
 @media (min-width: 1024px) { html[data-sidebar="collapsed"] .efe-sidebar-head .efe-history { display: none; } }
 /* Collapsed sidebar: the arrows sit at the far left of the top bar (and in the Mac app, where the window
    buttons cover the logo, the small "e" that opens the sidebar again). */
+/* Home page suggestions bar */
+.efe-oneriler-slot > div:not(:empty) { margin-bottom: 2rem; }
+.efe-oneriler-btn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 0; border-radius: 8px;
+  background: transparent; color: var(--ef-fg); opacity: .55; cursor: pointer; transition: opacity .15s, background .15s; }
+.efe-oneriler-btn:hover { opacity: 1; background: var(--ef-hover, rgba(127,127,127,.14)); }
+.efe-oneriler-btn svg { width: 15px; height: 15px; }
+.efe-oneri { flex: none; width: 7.5rem; }
+.efe-oneri-poster { display: block; aspect-ratio: 2 / 3; border-radius: .5rem; overflow: hidden; background: var(--ef-raised, rgba(127,127,127,.1)); }
+.efe-oneri-poster img { width: 100%; height: 100%; object-fit: cover; transition: transform .25s ease; }
+.efe-oneri:hover .efe-oneri-poster img { transform: scale(1.04); }
 .efe-topnav { display: none; }
 @media (min-width: 1024px) {
   html[data-sidebar="collapsed"] .efe-topnav { display: flex; align-items: center; gap: 4px; position: absolute; left: 16px; top: 0; bottom: 0; z-index: 1; }

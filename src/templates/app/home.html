@@ -67,6 +67,13 @@
       {% include "efe/components/home_stats.html" with stats=efe_stats %}
     {% endif %}
 
+    {# efeTrack: suggestions bar (hideable; loaded after the page so it never slows it down) #}
+    <div class="efe-oneriler-slot" x-data="{ on: !efe.oneriler || efe.oneriler.on() }" x-show="on"
+         @efe-oneriler-changed.window="on = $event.detail.on; if (on && !$refs.slot.innerHTML.trim()) htmx.ajax('GET', '{% url 'efe_oneriler' %}', { target: $refs.slot, swap: 'innerHTML' })"
+         x-init="if (on) htmx.ajax('GET', '{% url 'efe_oneriler' %}', { target: $refs.slot, swap: 'innerHTML' })">
+      <div x-ref="slot"></div>
+    </div>
+
     {# efeTrack: on this day in earlier years #}
     {% efe_on_this_day user as efe_memories %}
     {% if efe_memories %}

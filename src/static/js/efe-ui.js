@@ -1077,7 +1077,7 @@
   }, true);
 
   efe.palette = { open: open, close: close, toggle: toggle };
-  efe.menu = { close: () => closeMenus(0) };
+  efe.menu = { close: () => closeMenus(0), show: (items, x, y) => showMenu(items, x, y) };
   efe.sidebar = {
     collapsed: sidebarCollapsed,
     set: setSidebar,
@@ -1240,6 +1240,16 @@
     },
   };
 
+  // Home page suggestions bar: can be hidden (× on the bar) and shown again from the preferences.
+  efe.oneriler = {
+    on() { try { return localStorage.getItem("efe-oneriler") !== "off"; } catch (e) { return true; } },
+    set(on) {
+      try { localStorage.setItem("efe-oneriler", on ? "on" : "off"); } catch (e) { /* private mode */ }
+      if (efe.sound) efe.sound.play(on ? "switch" : "remove");
+      window.dispatchEvent(new CustomEvent("efe-oneriler-changed", { detail: { on: !!on } }));
+    },
+  };
+
   // Back / forward buttons next to the logo. The Navigation API (where available) says whether there is
   // somewhere to go; otherwise both stay enabled.
   (function historyButtons() {
@@ -1255,12 +1265,61 @@
       backs.forEach((b) => b.setAttribute("aria-disabled", canBack ? "false" : "true"));
       forwards.forEach((b) => b.setAttribute("aria-disabled", canForward ? "false" : "true"));
     }
-    backs.forEach((b) => b.addEventListener("click", () => { if (b.getAttribute("aria-disabled") !== "true") history.back(); }));
-    forwards.forEach((b) => b.addEventListener("click", () => { if (b.getAttribute("aria-disabled") !== "true") history.forward(); }));
+    // data-efe-held: a long press just opened the history list, so this click must not also navigate.
+    const held = (b) => { if (!b.dataset.efeHeld) return false; delete b.dataset.efeHeld; return true; };
+    backs.forEach((b) => b.addEventListener("click", () => { if (!held(b) && b.getAttribute("aria-disabled") !== "true") history.back(); }));
+    forwards.forEach((b) => b.addEventListener("click", () => { if (!held(b) && b.getAttribute("aria-disabled") !== "true") history.forward(); }));
     if (nav && nav.addEventListener) nav.addEventListener("currententrychange", refresh);
     window.addEventListener("pageshow", () => { refresh(); setTimeout(refresh, 300); });
     window.addEventListener("popstate", refresh);
     refresh();
+
+    // History list, like Safari: press and hold an arrow (or right-click it) to see the pages in that
+    // direction and jump to one. Page titles are remembered per history entry for this tab.
+    if (!nav || !nav.currentEntry || !nav.entries || !nav.traverseTo || !efe.menu || !efe.menu.show) return;
+    const TITLES = "efe-gecmis";
+    const readTitles = () => { try { return JSON.parse(sessionStorage.getItem(TITLES) || "{}"); } catch (e) { return {}; } };
+    const pageTitle = () => (document.title || "").replace(/\s+/g, " ").trim().replace(/\s*-\s*efeTrack$/, "") || "efeTrack";
+    (function remember() {
+      const titles = readTitles();
+      titles[nav.currentEntry.key] = pageTitle();
+      const live = new Set(nav.entries().map((e) => e.key));
+      Object.keys(titles).forEach((k) => { if (!live.has(k)) delete titles[k]; });
+      try { sessionStorage.setItem(TITLES, JSON.stringify(titles)); } catch (e) { /* private mode */ }
+    })();
+    function labelFor(entry, titles) {
+      if (titles[entry.key]) return titles[entry.key];
+      try {
+        const path = new URL(entry.url).pathname.split("/").filter(Boolean);
+        return path.length ? decodeURIComponent(path[path.length - 1]).replace(/[-_]/g, " ") : "Ana Sayfa";
+      } catch (e) { return "Sayfa"; }
+    }
+    function open(button, direction) {
+      const list = nav.entries(), at = nav.currentEntry.index, titles = readTitles();
+      const picked = direction === "back" ? list.slice(Math.max(0, at - 12), at).reverse() : list.slice(at + 1, at + 13);
+      if (!picked.length) return;
+      const items = [{ header: direction === "back" ? "Geri git" : "İleri git" }].concat(picked.map((entry, i) => ({
+        label: labelFor(entry, titles),
+        icon: "clock",
+        hint: String(i + 1),
+        run: () => nav.traverseTo(entry.key),
+      })));
+      const r = button.getBoundingClientRect();
+      efe.menu.show(items, Math.round(r.left), Math.round(r.bottom + 6));
+    }
+    document.querySelectorAll("[data-efe-history]").forEach((button) => {
+      const direction = button.dataset.efeHistory;
+      let timer = 0;
+      const cancel = () => { clearTimeout(timer); timer = 0; };
+      button.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0) return;
+        delete button.dataset.efeHeld;
+        cancel();
+        timer = setTimeout(() => { button.dataset.efeHeld = "1"; open(button, direction); }, 420);
+      });
+      ["pointerup", "pointerleave", "pointercancel"].forEach((name) => button.addEventListener(name, cancel));
+      button.addEventListener("contextmenu", (event) => { event.preventDefault(); open(button, direction); });
+    });
   })();
 
   // The logo collapses / expands the sidebar on wide windows (Home is already in the sidebar); on phones,
