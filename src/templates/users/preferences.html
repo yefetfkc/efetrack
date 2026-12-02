@@ -282,18 +282,21 @@
               </span>
               <span class="efe-fx-dot" aria-hidden="true"><svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></span>
             </button>
-            <button type="button" role="switch" class="efe-fx-card" data-efe-silent
-                    x-data="{ music: efe.xmasMusic ? efe.xmasMusic.on() : true }"
-                    @efe-xmas-music-changed.window="music = $event.detail.on"
-                    :aria-checked="music ? 'true' : 'false'" aria-label="Noel müziği"
-                    @click="music = !music; efe.xmasMusic && efe.xmasMusic.set(music); efe.sound.play('switch')">
+            <div class="efe-fx-card efe-music-card sm:col-span-2 lg:col-span-3" role="radiogroup" aria-label="Arka plan müziği"
+                 x-data="{ st: efe.music ? efe.music.station() : 'off' }"
+                 @efe-music-changed.window="st = $event.detail.station">
               <span class="efe-fx-emoji" aria-hidden="true">🎵</span>
               <span class="min-w-0">
-                <span class="block text-sm font-medium text-ef-fg">Noel müziği</span>
-                <span class="block text-xs text-gray-400">Noel temasında arka planda, kısık sesle</span>
+                <span class="block text-sm font-medium text-ef-fg">Arka plan müziği</span>
+                <span class="block text-xs text-gray-400">Her temada, kısık sesle; sağ alttaki küçük çalardan da değişir</span>
               </span>
-              <span class="efe-fx-dot" aria-hidden="true"><svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></span>
-            </button>
+              <span class="efe-music-choices">
+                <template x-for="o in [{id: 'off', t: 'Kapalı'}].concat((efe.music ? efe.music.stations : []).map((s) => ({id: s.id, t: s.title})))" :key="o.id">
+                  <button type="button" role="radio" data-efe-silent :aria-checked="st === o.id ? 'true' : 'false'" x-text="o.t"
+                          @click="st = o.id; efe.music && efe.music.setStation(o.id); efe.sound.play('switch')"></button>
+                </template>
+              </span>
+            </div>
           </div>
         </div>
       </div>

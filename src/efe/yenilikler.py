@@ -13,6 +13,17 @@ SHOW_DAYS = 21
 
 ENTRIES = [
     {
+        "id": "2026-12-02e-1.0.8",
+        "surum": "1.0.8",
+        "date": date(2026, 12, 2),
+        "title": "efeTrack 1.0.8: arka plan müzikleri, yeni ses paketleri",
+        "items": [
+            ("🎵", "Arka plan müziği artık her temada: Noel, Lo-fi, Piyano ya da Yağmur. Tercihler'den ya da sağ alttaki küçük çalardan seçilir."),
+            ("⌨️", "Üç yeni ses paketi: Daktilo, Sinema ve Lo-fi."),
+            ("🖥", "Mac uygulaması: Dock simgesi seçtiğin temanın rengine bürünür (Noel'de karlı ve şapkalı); açılışta logo kısa bir animasyonla belirir."),
+        ],
+    },
+    {
         "id": "2026-12-02d-1.0.7",
         "surum": "1.0.7",
         "date": date(2026, 12, 2),

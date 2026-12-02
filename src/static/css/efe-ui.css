@@ -261,7 +261,7 @@ html[data-tone="xmas"] .h-full.rounded-full.bg-indigo-500 {
 /* Christmas music (bottom right): a small pill with the countdown; pressing it opens a tiny player
    (song, previous / play / next, volume). Quiet colours, no borders, so it stays out of the way. */
 #efe-xmas-music { display: none; }
-html[data-tone="xmas"] #efe-xmas-music {
+#efe-xmas-music.is-active {
   position: fixed; right: 14px; bottom: 14px; z-index: 45; display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
 }
 .efe-xm-pill {
@@ -276,13 +276,13 @@ html[data-tone="xmas"] #efe-xmas-music {
 #efe-xmas-music.is-playing .efe-xm-pill .note { animation: efe-xmas-bob 0.8s ease-in-out infinite; }
 @keyframes efe-xmas-bob { 0%, 100% { transform: translateY(0) rotate(-8deg); } 50% { transform: translateY(-3px) rotate(8deg); } }
 .efe-xm-panel {
-  width: 214px; padding: .7rem .8rem .75rem; border-radius: 14px; color: #f6fbf7; background: rgba(11,33,23,.86);
+  width: 236px; padding: .7rem .8rem .75rem; border-radius: 14px; color: #f6fbf7; background: rgba(11,33,23,.86);
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 10px 30px rgba(0,0,0,.35);
   transform-origin: 100% 100%; animation: efe-xm-pop .16s ease-out;
 }
 .efe-xm-panel[hidden] { display: none; }
 @keyframes efe-xm-pop { from { opacity: 0; transform: translateY(4px) scale(.97); } to { opacity: 1; transform: none; } }
-.efe-xm-kicker { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: rgba(245,196,81,.85); }
+.efe-xm-kicker { font-size: 11px; letter-spacing: .02em; color: rgba(245,196,81,.85); }
 .efe-xm-title { margin-top: 2px; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .efe-xm-row { display: flex; align-items: center; justify-content: center; gap: .9rem; margin: .55rem 0 .5rem; }
 .efe-xm-row button { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border: 0;
@@ -295,7 +295,16 @@ html[data-tone="xmas"] #efe-xmas-music {
 .efe-xm-vol svg { width: 14px; height: 14px; flex: none; }
 .efe-xm-vol input { flex: 1; min-width: 0; accent-color: #f5c451; height: 14px; }
 @media (prefers-reduced-motion: reduce) { #efe-xmas-music .efe-xm-pill .note, .efe-xm-panel { animation: none; } }
-@media (max-width: 1023px) { html[data-tone="xmas"] #efe-xmas-music { bottom: calc(14px + env(safe-area-inset-bottom)); } }
+/* Station chips under the volume: tiny text buttons. */
+.efe-xm-stations { display: flex; gap: 4px; margin-top: .6rem; }
+.efe-xm-stations button { flex: 1 1 0; min-width: 0; white-space: nowrap; padding: .22rem .2rem; border: 0; border-radius: 999px; font-size: 11px; font-weight: 600;
+  color: rgba(246,251,247,.65); background: rgba(255,255,255,.06); cursor: pointer; transition: background .15s, color .15s; }
+.efe-xm-stations button:hover { color: #fff; background: rgba(255,255,255,.12); }
+.efe-xm-stations button[aria-pressed="true"] { color: #0b2117; background: #f5c451; }
+/* Outside the Christmas theme: the same player in neutral glass instead of pine green. */
+html:not([data-tone="xmas"]) .efe-xm-pill { background: rgba(18,20,26,.6); }
+html:not([data-tone="xmas"]) .efe-xm-panel { background: rgba(18,20,26,.88); }
+@media (max-width: 1023px) { #efe-xmas-music.is-active { bottom: calc(14px + env(safe-area-inset-bottom)); } }
 
 /* ------------------------------------------------------------------ */
 /* Accent colour, chosen separately from the theme (overrides tones). */
@@ -813,6 +822,11 @@ html.light #efe-fx-blossoms .efe-fx-piece { opacity: calc(var(--o) * .85); }
   border: 2px solid var(--ef-line); background: var(--ef-card); text-align: left; transition: border-color .15s ease, box-shadow .15s ease; }
 .efe-fx-card:hover { border-color: var(--ef-strong-line); }
 .efe-fx-card[aria-checked="true"] { border-color: var(--color-indigo-500); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-indigo-500) 22%, transparent); }
+.efe-music-card { cursor: default; flex-wrap: wrap; }
+.efe-music-choices { margin-left: auto; display: flex; flex-wrap: wrap; gap: 4px; }
+.efe-music-choices button { padding: .3rem .7rem; border: 0; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+  color: var(--ef-fg); background: var(--ef-hover, rgba(127,127,127,.12)); transition: background .15s, color .15s; }
+.efe-music-choices button[aria-checked="true"] { color: #fff; background: var(--color-indigo-500); }
 .efe-fx-card .efe-fx-emoji { font-size: 1.35rem; line-height: 1; flex: none; }
 .efe-fx-card .efe-fx-dot { margin-left: auto; flex: none; width: 1.1rem; height: 1.1rem; border-radius: 9999px; border: 2px solid var(--ef-strong-line);
   display: flex; align-items: center; justify-content: center; color: #fff; }

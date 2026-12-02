@@ -329,7 +329,7 @@
     ["manrope", "Manrope"], ["nunito", "Nunito"], ["figtree", "Figtree"],
     ["mono", "JetBrains Mono"],
   ];
-  const PACKS = [["soft", "Yumuşak"], ["mechanical", "Mekanik"], ["retro", "Retro"], ["xmas", "Noel"]];
+  const PACKS = [["soft", "Yumuşak"], ["mechanical", "Mekanik"], ["retro", "Retro"], ["xmas", "Noel"], ["typewriter", "Daktilo"], ["cinema", "Sinema"], ["lofi", "Lo-fi"]];
   const SETTINGS = [
     ["/settings/account", "Hesap ayarları"], ["/settings/preferences", "Tercihler"],
     ["/settings/notifications", "Bildirim ayarları"], ["/settings/integrations", "Entegrasyonlar"],
@@ -1240,31 +1240,51 @@
     },
   };
 
-  // Christmas music controls (Noel theme). The music itself is efe-noel-muzik.js. In browsers it runs in
-  // this page and goes on from where the previous page stopped; in the macOS app it runs in a hidden view of
-  // the app that never navigates, so it does not stop at all between pages.
-  (function xmasMusic() {
+  // Background music controls. The music itself is efe-noel-muzik.js (stations: Noel, Lo-fi, Piyano,
+  // Yağmur). It does not depend on the theme: a chosen station plays in every theme; with nothing chosen the
+  // Noel theme plays the carols. In browsers it runs in this page and goes on from where the previous page
+  // stopped; in the macOS app it runs in a hidden view of the app that never navigates, so it does not stop
+  // at all between pages.
+  (function backgroundMusic() {
     const box = document.getElementById("efe-xmas-music");
-    if (!box || !window.EfeNoelMuzik) return;
+    const Engine = window.EfeMuzik || window.EfeNoelMuzik;
+    if (!box || !Engine) return;
     const root = document.documentElement;
     const pill = box.querySelector(".efe-xm-pill");
     const panel = box.querySelector(".efe-xm-panel");
     const slider = box.querySelector('[data-xm="volume"]');
-    const KEY = "efe-xmas-music", VOL = "efe-xmas-music-vol", POS = "efe-xmas-music-pos";
+    const chips = box.querySelector('[data-xm="stations"]');
+    const STATION = "efe-muzik", LEGACY = "efe-xmas-music", VOL = "efe-xmas-music-vol", POS = "efe-xmas-music-pos";
+    const STATIONS = Engine.stations || [{ id: "noel", title: "Noel" }];
+    const valid = (id) => STATIONS.some((st) => st.id === id);
+    const titleOf = (id) => (STATIONS.find((st) => st.id === id) || STATIONS[0]).title;
     const get = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
     const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } };
-    const wanted = () => get(KEY, "on") !== "off";
     const isXmas = () => root.dataset.tone === "xmas";
+    // The station that should play now, or "" for silence.
+    function chosen() {
+      const saved = get(STATION, "");
+      if (saved === "off") return "";
+      if (valid(saved)) return saved;
+      return isXmas() && get(LEGACY, "on") !== "off" ? "noel" : "";
+    }
+    const wanted = () => !!chosen();
     const vol = () => { const v = parseInt(get(VOL, "35"), 10); return isNaN(v) ? 35 : Math.max(0, Math.min(100, v)); };
 
-    let state = { playing: false, track: 0, title: EfeNoelMuzik.titles[0], volume: vol() / 100 };
+    let state = { playing: false, station: chosen() || "noel", stationTitle: titleOf(chosen() || "noel"),
+                  track: 0, title: "", volume: vol() / 100 };
 
-    function savedPosition() {
+    function savedPosition(station) {
       try {
         const saved = JSON.parse(sessionStorage.getItem(POS) || "null");
-        if (saved && Date.now() - saved.at < 10 * 60 * 1000) return saved;
+        if (saved && (saved.station || "noel") === station && Date.now() - saved.at < 10 * 60 * 1000) return saved;
       } catch (e) { /* ignore */ }
       return null;
+    }
+    function savePosition() {
+      if (!local) return;
+      const st = local.state();
+      if (st.playing) try { sessionStorage.setItem(POS, JSON.stringify({ station: st.station, track: st.track, t: st.position, at: Date.now() })); } catch (e) { /* ignore */ }
     }
 
     // Browsers allow sound only after a click or key press: wait for one that really unlocks it.
@@ -1276,7 +1296,7 @@
       const done = () => { waiting = false; EVENTS.forEach((name) => document.removeEventListener(name, go, true)); };
       const go = (event) => {
         if (event && event.target && event.target.closest && event.target.closest("#efe-xmas-music")) return;
-        if (!wanted() || !isXmas()) { done(); return; }
+        if (!wanted()) { done(); return; }
         engine().play().then((ok) => { if (ok) done(); });
       };
       EVENTS.forEach((name) => document.addEventListener(name, go, true));
@@ -1288,19 +1308,22 @@
     let local = null;
     function engine() {
       if (!local) {
-        local = EfeNoelMuzik.create({ volume: vol() / 100, onChange: update });
-        const saved = savedPosition();
+        const station = chosen() || "noel";
+        local = Engine.create({ volume: vol() / 100, station: station, onChange: update });
+        const saved = savedPosition(station);
         if (saved) local.seek(saved.track, saved.t);
       }
       return local;
     }
     const backend = native ? {
-      sync(want) { post({ type: "music", cmd: "sync", want: !!want, volume: vol() / 100 }); },
+      sync() { const st = chosen(); post({ type: "music", cmd: "sync", want: !!st, station: st || null, volume: vol() / 100 }); },
       cmd(name, value) { post({ type: "music", cmd: name, value: value === undefined ? null : value }); },
     } : {
-      sync(want) {
-        if (!want) { if (local) local.pause(); return; }
+      sync() {
+        const st = chosen();
+        if (!st) { if (local) local.pause(); return; }
         const p = engine();
+        if (p.setStation) p.setStation(st);
         // Some browsers keep the start request pending until a click: listen for one right away.
         if (!p.unlocked()) waitForGesture();
         p.play();
@@ -1326,17 +1349,33 @@
       return "Noel'e " + days(xmas) + " gün";
     }
 
+    if (chips) {
+      chips.innerHTML = "";
+      STATIONS.forEach((st) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.dataset.station = st.id; b.setAttribute("data-efe-silent", "");
+        b.textContent = st.title;
+        b.addEventListener("click", () => setStation(st.id));
+        chips.appendChild(b);
+      });
+    }
+
     function render() {
+      const st = chosen();
+      const shown = state.station || st || "noel";
       box.classList.toggle("is-playing", !!state.playing);
-      box.classList.toggle("is-off", !wanted());
+      box.classList.toggle("is-off", !st);
+      box.classList.toggle("is-active", isXmas() || !!st || !panel.hidden);
       pill.querySelector(".note").textContent = state.playing ? "♫" : "♪";
-      pill.querySelector(".label").textContent = countdown();
-      pill.title = state.playing ? "Çalıyor: " + state.title : "Noel müziği";
+      pill.querySelector(".label").textContent = isXmas() ? countdown() : titleOf(shown);
+      pill.title = state.playing ? "Çalıyor: " + state.title : "Arka plan müziği";
+      box.querySelector(".efe-xm-kicker").textContent = titleOf(shown);
       box.querySelector('[data-xm="title"]').textContent = state.title || "";
       const toggle = box.querySelector('[data-xm="toggle"]');
       toggle.querySelector(".play").style.display = state.playing ? "none" : "";
       toggle.querySelector(".pause").style.display = state.playing ? "" : "none";
       toggle.setAttribute("aria-label", state.playing ? "Durdur" : "Çal");
+      if (chips) chips.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.station === shown ? "true" : "false"));
       if (document.activeElement !== slider) slider.value = String(vol());
     }
 
@@ -1345,13 +1384,27 @@
       render();
     }
 
-    function set(on) {
-      put(KEY, on ? "on" : "off");
-      backend.sync(on && isXmas());
-      if (!on && !native && local) local.pause();
-      render();
-      window.dispatchEvent(new CustomEvent("efe-xmas-music-changed", { detail: { on: !!on } }));
+    function announce() {
+      const st = chosen();
+      window.dispatchEvent(new CustomEvent("efe-music-changed", { detail: { station: st || "off" } }));
+      window.dispatchEvent(new CustomEvent("efe-xmas-music-changed", { detail: { on: !!st } }));
     }
+    // id: a station, or "off".
+    function setStation(id) {
+      const st = valid(id) ? id : "off";
+      put(STATION, st);
+      if (st !== "off") put(LEGACY, "on");
+      if (st !== "off") state = Object.assign({}, state, { station: st, stationTitle: titleOf(st) });
+      backend.sync();
+      render();
+      announce();
+    }
+    // Play / pause button: pausing remembers the station, so pressing play again picks it up.
+    function set(on) {
+      if (on) setStation(state.station && valid(state.station) ? state.station : "noel");
+      else { setStation("off"); if (!native && local) local.pause(); }
+    }
+    efe.music = { station: () => chosen() || "off", setStation: setStation, playing: () => !!state.playing, stations: STATIONS };
     efe.xmasMusic = { on: wanted, set: set, playing: () => !!state.playing };
 
     // Panel: opens from the pill, closes on a click elsewhere or Esc.
@@ -1360,6 +1413,7 @@
       box.classList.toggle("is-open", show);
       pill.setAttribute("aria-expanded", show ? "true" : "false");
       if (show && efe.sound) efe.sound.play("menu");
+      render();
     }
     pill.addEventListener("click", () => open(panel.hidden));
     document.addEventListener("click", (e) => { if (!panel.hidden && !box.contains(e.target)) open(false); });
@@ -1380,25 +1434,16 @@
     }, 1000);
 
     if (native) window.addEventListener("efe-music-state", (e) => update(e.detail));
-    window.addEventListener("efe-theme-changed", () => backend.sync(wanted() && isXmas()));
-    window.addEventListener("pagehide", () => {
-      if (!local) return;
-      const s = local.state();
-      if (s.playing) try { sessionStorage.setItem(POS, JSON.stringify({ track: s.track, t: s.position, at: Date.now() })); } catch (e) { /* ignore */ }
-    });
+    window.addEventListener("efe-theme-changed", () => { backend.sync(); render(); });
+    window.addEventListener("pagehide", savePosition);
     if (!native) {
       document.addEventListener("visibilitychange", () => {
         if (!local) return;
-        if (document.visibilityState === "hidden") {
-          const s = local.state();
-          if (s.playing) try { sessionStorage.setItem(POS, JSON.stringify({ track: s.track, t: s.position, at: Date.now() })); } catch (e) { /* ignore */ }
-          local.pause();
-        } else if (wanted() && isXmas()) {
-          local.play();
-        }
+        if (document.visibilityState === "hidden") { savePosition(); local.pause(); }
+        else if (wanted()) local.play();
       });
     }
-    backend.sync(wanted() && isXmas());
+    backend.sync();
     render();
   })();
 })();

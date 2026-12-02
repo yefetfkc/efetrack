@@ -604,7 +604,133 @@
     },
   };
 
-  const PACKS = { soft: SOFT, mechanical: MECHANICAL, retro: RETRO, xmas: XMAS };
+
+  /* Typewriter: key strikes (a sharp click over a dull thud), the carriage ratchet, the margin bell. */
+  function key(ctx, options) {
+    const o = options || {};
+    noise(ctx, { freq: 3200, q: 1.2, duration: 0.014, gain: (o.gain || 0.22), delay: o.delay || 0 });
+    noise(ctx, { freq: 240, q: 0.9, duration: 0.05, gain: (o.gain || 0.22) * 0.9, delay: (o.delay || 0) + 0.004 });
+  }
+  function ratchet(ctx, count, delay) {
+    for (let index = 0; index < count; index += 1) noise(ctx, { freq: 2600 + index * 60, q: 4, duration: 0.008, gain: 0.08, delay: delay + index * 0.026 });
+  }
+  const TYPEWRITER = {
+    click(ctx) { key(ctx); },
+    nav(ctx) { ratchet(ctx, 5, 0); },
+    tap(ctx) { key(ctx, { gain: 0.16 }); },
+    menu(ctx) { key(ctx, { gain: 0.15 }); key(ctx, { gain: 0.1, delay: 0.06 }); },
+    switch(ctx) {
+      noise(ctx, { freq: 160, q: 0.8, duration: 0.07, gain: 0.25 });
+      noise(ctx, { freq: 1800, q: 2, duration: 0.012, gain: 0.12, delay: 0.01 });
+    },
+    tick(ctx) { noise(ctx, { freq: 4200, q: 3, duration: 0.006, gain: 0.12 }); },
+    slide(ctx) { ratchet(ctx, 3, 0); },
+    success(ctx) { key(ctx, { gain: 0.15 }); bell(ctx, 2093, { duration: 0.6, gain: 0.07, delay: 0.05 }); },
+    /* end of the line: the carriage slides back and the bell rings */
+    complete(ctx) {
+      ratchet(ctx, 9, 0);
+      noise(ctx, { freq: 190, q: 0.8, duration: 0.08, gain: 0.22, delay: 0.26 });
+      bell(ctx, 2093, { duration: 0.9, gain: 0.08, delay: 0.27 });
+    },
+    remove(ctx) { key(ctx, { gain: 0.15 }); key(ctx, { gain: 0.12, delay: 0.09 }); },
+    error(ctx) {
+      noise(ctx, { freq: 140, q: 0.7, duration: 0.09, gain: 0.3 });
+      noise(ctx, { freq: 140, q: 0.7, duration: 0.09, gain: 0.25, delay: 0.11 });
+    },
+    notify(ctx) { bell(ctx, 2093, { duration: 0.7, gain: 0.08 }); bell(ctx, 2093, { duration: 0.8, gain: 0.07, delay: 0.25 }); },
+    tada(ctx) {
+      [0, 0.07, 0.13, 0.2, 0.26, 0.31].forEach((delay, index) => key(ctx, { gain: 0.12 + (index % 2) * 0.04, delay: delay }));
+      bell(ctx, 2093, { duration: 0.9, gain: 0.08, delay: 0.38 });
+    },
+  };
+
+  /* Cinema: the projector's shutter and film running through the gate, a velvet curtain, the
+     intermission chime and a short fanfare. */
+  function reel(ctx, count, gain, delay) {
+    for (let index = 0; index < count; index += 1) {
+      noise(ctx, { freq: 1900, q: 2.2, duration: 0.012, gain: gain * (1 - index / (count + 2)), delay: delay + index * 0.042 });
+    }
+  }
+  function brass(ctx, frequency, options) {
+    const o = options || {};
+    tone(ctx, { from: frequency, duration: o.duration || 0.3, type: "sawtooth", gain: (o.gain || 0.05) * 0.5, delay: o.delay || 0, attack: 0.02 });
+    tone(ctx, { from: frequency, duration: o.duration || 0.3, type: "triangle", gain: o.gain || 0.05, delay: o.delay || 0, attack: 0.02 });
+  }
+  const CINEMA = {
+    click(ctx) { noise(ctx, { freq: 1900, q: 2.2, duration: 0.012, gain: 0.16 }); },
+    nav(ctx) { reel(ctx, 6, 0.13, 0); },
+    tap(ctx) { noise(ctx, { freq: 2200, q: 2.5, duration: 0.01, gain: 0.12 }); },
+    /* the curtain: a soft swish */
+    menu(ctx) { noise(ctx, { freq: 900, q: 0.6, duration: 0.22, gain: 0.07 }); },
+    switch(ctx) {
+      noise(ctx, { freq: 120, q: 0.8, duration: 0.08, gain: 0.25 });
+      tone(ctx, { from: 110, to: 60, duration: 0.25, type: "sine", gain: 0.06, delay: 0.02 });
+    },
+    tick(ctx) { noise(ctx, { freq: 2400, q: 3, duration: 0.007, gain: 0.1 }); },
+    slide(ctx) { noise(ctx, { freq: 1200, q: 0.6, duration: 0.18, gain: 0.06 }); },
+    /* intermission chime */
+    success(ctx) {
+      bell(ctx, 1046.5, { duration: 0.6, gain: 0.08 });
+      bell(ctx, 1318.5, { duration: 0.6, gain: 0.07, delay: 0.16 });
+      bell(ctx, 1568, { duration: 0.9, gain: 0.07, delay: 0.32 });
+    },
+    /* the end: a short fanfare */
+    complete(ctx) {
+      brass(ctx, 392, { duration: 0.16, gain: 0.05 });
+      brass(ctx, 523.25, { duration: 0.16, gain: 0.05, delay: 0.16 });
+      brass(ctx, 659.25, { duration: 0.16, gain: 0.05, delay: 0.32 });
+      brass(ctx, 783.99, { duration: 0.6, gain: 0.06, delay: 0.48 });
+      brass(ctx, 523.25, { duration: 0.6, gain: 0.035, delay: 0.48 });
+    },
+    remove(ctx) { reel(ctx, 3, 0.1, 0); tone(ctx, { from: 330, to: 140, duration: 0.3, type: "triangle", gain: 0.06, delay: 0.1 }); },
+    error(ctx) { brass(ctx, 233, { duration: 0.22, gain: 0.06 }); brass(ctx, 220, { duration: 0.4, gain: 0.06, delay: 0.2 }); },
+    notify(ctx) {
+      bell(ctx, 1568, { duration: 0.7, gain: 0.08 });
+      bell(ctx, 1318.5, { duration: 0.7, gain: 0.07, delay: 0.2 });
+      bell(ctx, 1046.5, { duration: 1, gain: 0.07, delay: 0.4 });
+    },
+    /* a drum roll and a cymbal */
+    tada(ctx) {
+      for (let index = 0; index < 14; index += 1) noise(ctx, { freq: 900, q: 0.8, duration: 0.04, gain: 0.05 + index * 0.006, delay: index * 0.035 });
+      noise(ctx, { freq: 120, q: 0.8, duration: 0.12, gain: 0.3, delay: 0.5 });
+      noise(ctx, { freq: 7000, q: 0.5, duration: 0.24, gain: 0.12, delay: 0.5 });
+    },
+  };
+
+  /* Lo-fi: soft electric-piano notes and jazzy seventh chords, a little vinyl crackle. */
+  function ep(ctx, frequency, options) {
+    const o = options || {};
+    tone(ctx, { from: frequency, duration: o.duration || 0.4, type: "sine", gain: o.gain || 0.08, delay: o.delay || 0, attack: 0.012 });
+    tone(ctx, { from: frequency * 1.003, duration: (o.duration || 0.4) * 0.8, type: "triangle", gain: (o.gain || 0.08) * 0.35, delay: o.delay || 0, attack: 0.012 });
+  }
+  function crackle(ctx, delay) {
+    noise(ctx, { freq: 3500, q: 2, duration: 0.006, gain: 0.05, delay: delay || 0 });
+  }
+  const LOFI = {
+    click(ctx) { ep(ctx, 659.25, { duration: 0.12, gain: 0.05 }); crackle(ctx); },
+    nav(ctx) { ep(ctx, 523.25, { duration: 0.25, gain: 0.05 }); ep(ctx, 783.99, { duration: 0.3, gain: 0.04, delay: 0.06 }); },
+    tap(ctx) { ep(ctx, 587.33, { duration: 0.1, gain: 0.045 }); },
+    menu(ctx) { ep(ctx, 440, { duration: 0.2, gain: 0.045 }); ep(ctx, 659.25, { duration: 0.24, gain: 0.04, delay: 0.05 }); },
+    switch(ctx) { ep(ctx, 392, { duration: 0.3, gain: 0.06 }); ep(ctx, 587.33, { duration: 0.35, gain: 0.05, delay: 0.07 }); crackle(ctx, 0.02); },
+    tick(ctx) { crackle(ctx); },
+    slide(ctx) { ep(ctx, 493.88, { duration: 0.2, gain: 0.04 }); ep(ctx, 659.25, { duration: 0.2, gain: 0.035, delay: 0.05 }); },
+    /* Cmaj7 rolled up */
+    success(ctx) { [523.25, 659.25, 783.99, 987.77].forEach((f, index) => ep(ctx, f, { duration: 0.9, gain: 0.05, delay: index * 0.06 })); },
+    /* Fmaj9: a warm finished feeling */
+    complete(ctx) {
+      [174.61, 349.23, 440, 523.25, 659.25, 783.99].forEach((f, index) => ep(ctx, f, { duration: 1.6, gain: index ? 0.045 : 0.07, delay: index * 0.07 }));
+      crackle(ctx, 0.1); crackle(ctx, 0.5);
+    },
+    remove(ctx) { ep(ctx, 587.33, { duration: 0.3, gain: 0.05 }); ep(ctx, 440, { duration: 0.45, gain: 0.05, delay: 0.1 }); },
+    error(ctx) { ep(ctx, 233.08, { duration: 0.5, gain: 0.07 }); ep(ctx, 246.94, { duration: 0.5, gain: 0.06 }); },
+    notify(ctx) { ep(ctx, 880, { duration: 0.6, gain: 0.06 }); ep(ctx, 659.25, { duration: 0.8, gain: 0.05, delay: 0.16 }); },
+    tada(ctx) {
+      [392, 493.88, 587.33, 739.99, 880].forEach((f, index) => ep(ctx, f, { duration: 1.1, gain: 0.045, delay: index * 0.05 }));
+      ep(ctx, 1174.66, { duration: 0.8, gain: 0.035, delay: 0.35 });
+    },
+  };
+
+  const PACKS = { soft: SOFT, mechanical: MECHANICAL, retro: RETRO, xmas: XMAS, typewriter: TYPEWRITER, cinema: CINEMA, lofi: LOFI };
 
   function currentPack() {
     const pack = prefs.get("pack");

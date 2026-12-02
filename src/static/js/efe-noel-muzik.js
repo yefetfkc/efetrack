@@ -1,13 +1,19 @@
 /*
- * efeTrack Christmas music engine: a small music box synthesised with Web Audio (no audio files).
- * Four public-domain carols, played one after another in a loop. Used two ways:
+ * efeTrack background music engine, synthesised with Web Audio (no audio files). Stations:
+ *   noel   – a music box playing four public-domain carols;
+ *   lofi   – slow jazzy chords, soft drums, vinyl crackle;
+ *   piyano – calm piano pieces;
+ *   yagmur – rain on the window (one track with distant thunder).
+ * Lo-fi, piano and rain tracks are generated from a fixed seed, so they are the same on every page
+ * (a page can continue where the previous one stopped). Used two ways:
  *   - in the page (browsers): efe-ui.js creates a player and resumes it on every page;
  *   - in the macOS app: a hidden web view that never navigates runs the player, so the music
  *     never stops when pages change.
  *
  *   const player = EfeNoelMuzik.create({ onChange(state) {} });
  *   player.play(); player.pause(); player.next(); player.prev(); player.setVolume(0..1);
- *   player.state()  -> { playing, track, title, count, volume, position }
+ *   player.setStation("lofi");
+ *   player.state()  -> { playing, station, stationTitle, track, title, count, volume, position }
  *   player.seek(track, seconds)   (to continue where the previous page left off)
  */
 (function (global) {
@@ -61,12 +67,127 @@
     return { title: song.title, length: beats * song.beat, events: events };
   });
 
+  const midi = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  // Small seeded random generator: the generated tracks come out the same every time.
+  function seeded(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const finish = (title, length, events) => { events.sort((a, b) => a.t - b.t); return { title: title, length: length, events: events }; };
+
+  // Lo-fi: four chords per loop (bass note + electric-piano voicing), lazy swung drums, a sparse
+  // pentatonic melody in the middle part, and a little vinyl crackle all the way through.
+  function lofiTrack(title, seed, chords, bpm) {
+    const r = seeded(seed), beat = 60 / bpm, bars = 32, ev = [];
+    const scale = [69, 72, 74, 76, 79, 81, 84];
+    let step = 3;
+    for (let bar = 0; bar < bars; bar++) {
+      const [bass, keys] = chords[bar % chords.length];
+      const t0 = bar * 4 * beat;
+      keys.forEach((m, i) => ev.push({ t: t0 + i * 0.012, f: midi(m), d: 3.6 * beat, kind: "ep", v: 0.75 }));
+      if (bar % 2 === 1) keys.forEach((m) => ev.push({ t: t0 + 2.58 * beat, f: midi(m), d: 1.3 * beat, kind: "ep", v: 0.4 }));
+      ev.push({ t: t0, f: midi(bass), d: 2.2 * beat, kind: "bass" });
+      ev.push({ t: t0 + 2.58 * beat, f: midi(bass), d: 1.2 * beat, kind: "bass", v: 0.7 });
+      const drums = bar >= 2 && bar !== 15 && bar !== bars - 1;
+      if (drums) {
+        ev.push({ t: t0, kind: "kick" });
+        ev.push({ t: t0 + 2.58 * beat, kind: "kick", v: 0.8 });
+        if (r() < 0.35) ev.push({ t: t0 + 1.58 * beat, kind: "kick", v: 0.5 });
+        ev.push({ t: t0 + beat, kind: "snare" });
+        ev.push({ t: t0 + 3 * beat, kind: "snare" });
+        for (let b = 0; b < 4; b++) {
+          ev.push({ t: t0 + b * beat, kind: "hat", v: 0.8 + r() * 0.2 });
+          ev.push({ t: t0 + (b + 0.58) * beat, kind: "hat", v: 0.45 + r() * 0.2 });
+        }
+      }
+      if (bar >= 8 && bar < bars - 4) {
+        for (let e = 0; e < 8; e++) {
+          if (r() > 0.28) continue;
+          step = Math.max(0, Math.min(scale.length - 1, step + Math.floor(r() * 5) - 2));
+          const len = r() < 0.5 ? 1 : 2;
+          ev.push({ t: t0 + (e / 2 + (e % 2 ? 0.08 : 0)) * beat, f: midi(scale[step]), d: len * beat, kind: "lead" });
+        }
+      }
+    }
+    const length = bars * 4 * beat;
+    for (let t = 0.1; t < length; t += 0.18 + r() * 0.55) ev.push({ t: t, kind: "pop", v: 0.3 + r() * 0.7, f: 1500 + r() * 3500 });
+    return finish(title, length, ev);
+  }
+
+  // Piano: a left hand that walks through the chord, a quiet right-hand melody on chord tones.
+  function pianoTrack(title, seed, chords, bpm, meter) {
+    const r = seeded(seed), beat = 60 / bpm, ev = [];
+    const bars = chords.length * Math.ceil(24 / chords.length);
+    const pattern = meter === 3 ? [0, 7, 12] : [0, 7, 12, 7];
+    for (let bar = 0; bar < bars; bar++) {
+      const [bass, tones] = chords[bar % chords.length];
+      const t0 = bar * meter * beat;
+      const last = bar === bars - 1;
+      pattern.forEach((iv, i) => ev.push({ t: t0 + i * beat, f: midi(bass + iv), d: (last ? 3 : 1.6) * beat, kind: "pn", v: i ? 0.45 : 0.6 }));
+      if (last) { tones.forEach((m, i) => ev.push({ t: t0 + i * 0.05, f: midi(m), d: 3 * beat, kind: "pn", v: 0.5 })); continue; }
+      if (bar < chords.length) continue; // first time round: left hand only
+      const count = 1 + Math.floor(r() * 3);
+      for (let n = 0; n < count; n++) {
+        const at = Math.floor((n * meter) / count + r() * 0.5);
+        const m = tones[Math.floor(r() * tones.length)] + (r() < 0.45 ? 12 : 0);
+        ev.push({ t: t0 + at * beat, f: midi(m), d: 2 * beat, kind: "pn", v: 0.7 });
+      }
+    }
+    return finish(title, bars * meter * beat + 2, ev);
+  }
+
+  // Rain: a steady bed of filtered noise (overlapping 2-second pieces), drops on the glass, and in the
+  // second track distant thunder now and then.
+  function rainTrack(title, seed, heavy) {
+    const r = seeded(seed), length = 120, ev = [];
+    for (let t = 0; t < length; t += 2) ev.push({ t: t, d: 2.8, kind: "rain", v: heavy ? 1.25 : 1 });
+    for (let t = 0.05; t < length; t += 0.04 + r() * (heavy ? 0.12 : 0.2)) {
+      ev.push({ t: t, kind: "drop", f: 2200 + r() * 5000, v: 0.2 + r() * 0.8 });
+    }
+    if (heavy) [14, 51, 89].forEach((t) => ev.push({ t: t + r() * 4, d: 7 + r() * 3, kind: "thunder", v: 0.6 + r() * 0.4 }));
+    return finish(title, length, ev);
+  }
+
+  const STATIONS = [
+    { id: "noel", title: "Noel", level: 1, cut: 3800, wet: 0.22, delay: 0.29, fb: 0.28, build: () => TRACKS },
+    { id: "lofi", title: "Lo-fi", level: 2.3, cut: 2600, wet: 0.1, delay: 0.37, fb: 0.2, build: () => [
+      lofiTrack("Kahve molası", 11, [[38, [53, 57, 60, 64]], [43, [53, 59, 64]], [36, [52, 55, 59, 62]], [45, [55, 60, 64]]], 76),
+      lofiTrack("Gece yürüyüşü", 23, [[41, [52, 57, 60, 64]], [40, [50, 55, 59, 62]], [38, [53, 57, 60, 65]], [36, [52, 55, 59, 64]]], 72),
+      lofiTrack("Pencere kenarı", 37, [[45, [55, 60, 64, 71]], [41, [52, 57, 60, 64]], [36, [52, 55, 59, 62]], [43, [52, 55, 59, 62]]], 80),
+    ] },
+    { id: "piyano", title: "Piyano", level: 2.2, cut: 4600, wet: 0.26, delay: 0.43, fb: 0.3, build: () => [
+      pianoTrack("Sabah", 5, [[48, [60, 64, 67]], [45, [60, 64, 69]], [41, [60, 65, 69]], [43, [59, 62, 67]]], 70, 4),
+      pianoTrack("Kış akşamı", 9, [[45, [60, 64, 69]], [40, [59, 64, 67]], [41, [60, 65, 69]], [48, [60, 64, 67]],
+                                  [38, [62, 65, 69]], [45, [60, 64, 69]], [40, [59, 64, 68]], [45, [60, 64, 69]]], 84, 3),
+      pianoTrack("Uzun yol", 17, [[41, [60, 64, 69]], [43, [62, 67, 71]], [40, [62, 67, 71]], [45, [60, 64, 69]]], 64, 4),
+    ] },
+    { id: "yagmur", title: "Yağmur", level: 2.6, cut: 9000, wet: 0, delay: 0.3, fb: 0, build: () => [
+      rainTrack("Pencerede yağmur", 3, false),
+      rainTrack("Gök gürültülü yağmur", 7, true),
+    ] },
+  ];
+  const built = {};
+  const stationOf = (id) => STATIONS.find((s) => s.id === id) || STATIONS[0];
+  function tracksOf(id) {
+    const s = stationOf(id);
+    if (!built[s.id]) built[s.id] = s.build();
+    return built[s.id];
+  }
+
   const LOOKAHEAD = 3; // seconds scheduled ahead: survives throttled timers in background windows
   const STEP = 250;
 
   function create(options) {
     const opts = options || {};
-    let ctx = null, master = null, out = null, bus = null, noise = null;
+    let ctx = null, master = null, out = null, bus = null, noise = null, white = null;
+    let warm = null, echo = null, feedback = null, wet = null;
+    let station = stationOf(opts.station).id;
+    let TRACKS = tracksOf(station);
     let playing = false, track = 0, trackStart = 0, cursor = 0, timer = null;
     let volume = typeof opts.volume === "number" ? opts.volume : 0.35;
     let ducked = false;
@@ -86,18 +207,33 @@
       ctx = new Context();
       master = ctx.createGain();
       master.gain.value = 0.0001;
-      const warm = ctx.createBiquadFilter();
-      warm.type = "lowpass"; warm.frequency.value = 3800;
+      warm = ctx.createBiquadFilter();
+      warm.type = "lowpass";
       master.connect(warm); warm.connect(ctx.destination);
       out = ctx.createGain(); out.gain.value = 1; out.connect(master);
-      const echo = ctx.createDelay(1); echo.delayTime.value = 0.29;
-      const feedback = ctx.createGain(); feedback.gain.value = 0.28;
-      const wet = ctx.createGain(); wet.gain.value = 0.22;
+      echo = ctx.createDelay(1);
+      feedback = ctx.createGain();
+      wet = ctx.createGain();
       out.connect(echo); echo.connect(feedback); feedback.connect(echo); echo.connect(wet); wet.connect(master);
       noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.25), ctx.sampleRate);
       const data = noise.getChannelData(0);
       for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+      white = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 3), ctx.sampleRate);
+      const w = white.getChannelData(0);
+      for (let i = 0; i < w.length; i++) w[i] = Math.random() * 2 - 1;
+      mix();
       return ctx;
+    }
+
+    // Tone colour of the station: brightness and how much echo.
+    function mix() {
+      if (!ctx) return;
+      const s = stationOf(station), now = ctx.currentTime;
+      warm.frequency.setTargetAtTime(s.cut, now, 0.05);
+      out.gain.setTargetAtTime(s.level, now, 0.05);
+      echo.delayTime.setValueAtTime(s.delay, now);
+      feedback.gain.setTargetAtTime(s.fb, now, 0.05);
+      wet.gain.setTargetAtTime(s.wet, now, 0.05);
     }
 
     // Each run of notes goes through its own bus, so skipping can silence what is already scheduled.
@@ -141,6 +277,74 @@
         const high = ctx.createBiquadFilter();
         high.type = "highpass"; high.frequency.value = 7500;
         src.connect(high); high.connect(envelope(time, 0.025, 0.004, 0.14)); src.start(time); src.stop(time + 0.2);
+      } else if (e.kind === "ep") { // electric piano: two slightly detuned sines and a soft octave
+        const v = e.v || 1;
+        [[1, 0.07, 0], [1, 0.05, 4], [2, 0.018, 0]].forEach(([mult, gain, cents]) => {
+          const o = ctx.createOscillator();
+          o.type = "sine"; o.frequency.value = e.f * mult; o.detune.value = cents;
+          o.connect(envelope(time, gain * v, 0.02, e.d)); o.start(time); o.stop(time + e.d + 0.05);
+        });
+      } else if (e.kind === "lead") {
+        const o = ctx.createOscillator();
+        o.type = "triangle"; o.frequency.value = e.f;
+        o.connect(envelope(time, 0.05, 0.015, e.d * 1.4)); o.start(time); o.stop(time + e.d * 1.4 + 0.05);
+      } else if (e.kind === "bass") {
+        const o = ctx.createOscillator();
+        o.type = "sine"; o.frequency.value = e.f;
+        o.connect(envelope(time, 0.22 * (e.v || 1), 0.02, e.d)); o.start(time); o.stop(time + e.d + 0.05);
+      } else if (e.kind === "kick") {
+        const o = ctx.createOscillator();
+        o.type = "sine";
+        o.frequency.setValueAtTime(110, time); o.frequency.exponentialRampToValueAtTime(42, time + 0.14);
+        o.connect(envelope(time, 0.3 * (e.v || 1), 0.004, 0.3)); o.start(time); o.stop(time + 0.35);
+      } else if (e.kind === "snare" || e.kind === "hat" || e.kind === "pop" || e.kind === "drop") {
+        const src = ctx.createBufferSource();
+        src.buffer = noise;
+        const f = ctx.createBiquadFilter();
+        let peak, length;
+        if (e.kind === "snare") { f.type = "bandpass"; f.frequency.value = 1700; f.Q.value = 0.7; peak = 0.07; length = 0.18; }
+        else if (e.kind === "hat") { f.type = "highpass"; f.frequency.value = 7000; peak = 0.018 * e.v; length = 0.04; }
+        else if (e.kind === "pop") { f.type = "bandpass"; f.frequency.value = e.f; f.Q.value = 2; peak = 0.012 * e.v; length = 0.012; }
+        else { f.type = "bandpass"; f.frequency.value = e.f; f.Q.value = 9; peak = 0.05 * e.v; length = 0.05; }
+        src.connect(f); f.connect(envelope(time, peak, 0.002, length)); src.start(time); src.stop(time + length + 0.03);
+      } else if (e.kind === "pn") { // piano: a few harmonics that fade, lower notes ring longer
+        const v = e.v || 1, ring = Math.max(1.2, Math.min(3.4, 3.6 - e.f / 400)) * Math.min(1.6, 0.6 + e.d / 1.5);
+        [[1, 0.16], [2, 0.06], [3, 0.025], [4.02, 0.01]].forEach(([mult, gain], i) => {
+          const o = ctx.createOscillator();
+          o.type = "sine"; o.frequency.value = e.f * mult;
+          const length = ring / (1 + i * 0.7);
+          o.connect(envelope(time, gain * v, 0.005, length)); o.start(time); o.stop(time + length + 0.05);
+        });
+      } else if (e.kind === "rain" || e.kind === "thunder") {
+        const src = ctx.createBufferSource();
+        src.buffer = white; src.loop = true;
+        const low = ctx.createBiquadFilter();
+        low.type = "lowpass";
+        const g = ctx.createGain();
+        let peak;
+        if (e.kind === "rain") {
+          const high = ctx.createBiquadFilter();
+          high.type = "highpass"; high.frequency.value = 350;
+          low.frequency.value = e.v > 1 ? 4200 : 2800;
+          src.connect(high); high.connect(low);
+          peak = 0.09 * e.v;
+          // flat with 0.8 s fades: the overlapping pieces add up to a steady sound
+          g.gain.setValueAtTime(0.0001, time);
+          g.gain.linearRampToValueAtTime(peak, time + 0.8);
+          g.gain.setValueAtTime(peak, time + e.d - 0.8);
+          g.gain.linearRampToValueAtTime(0.0001, time + e.d);
+        } else {
+          low.frequency.value = 170;
+          src.connect(low);
+          peak = 0.5 * e.v;
+          g.gain.setValueAtTime(0.0001, time);
+          g.gain.linearRampToValueAtTime(peak, time + 1.2);
+          g.gain.exponentialRampToValueAtTime(peak * 0.35, time + 2.4);
+          g.gain.linearRampToValueAtTime(peak * 0.6, time + 3.2);
+          g.gain.exponentialRampToValueAtTime(0.0001, time + e.d);
+        }
+        low.connect(g); g.connect(bus);
+        src.start(time, Math.random() * 2.5); src.stop(time + e.d + 0.05);
       }
     }
 
@@ -221,7 +425,8 @@
 
     function state() {
       const at = currentPosition();
-      return { playing: playing, track: at.track, title: TRACKS[at.track].title, count: TRACKS.length,
+      return { playing: playing, station: station, stationTitle: stationOf(station).title,
+               track: at.track, title: TRACKS[at.track].title, count: TRACKS.length,
                volume: volume, position: Math.round(at.t * 100) / 100 };
     }
 
@@ -249,11 +454,23 @@
         ducked = !!on;
         if (ctx && playing) master.gain.setTargetAtTime(target(), ctx.currentTime, on ? 0.15 : 0.6);
       },
+      // Change station; keeps playing (from the first track of the new one) if it was playing.
+      setStation(id) {
+        const next = stationOf(id).id;
+        if (next === station) return;
+        station = next; TRACKS = tracksOf(next);
+        paused = { track: 0, t: 0 };
+        mix();
+        if (playing) begin(paused);
+        emit();
+      },
       state: state,
       unlocked() { return !!ctx && ctx.state === "running"; },
       titles: TRACKS.map((t) => t.title),
     };
   }
 
-  global.EfeNoelMuzik = { create: create, titles: TRACKS.map((t) => t.title) };
+  const api = { create: create, titles: TRACKS.map((t) => t.title), stations: STATIONS.map((s) => ({ id: s.id, title: s.title })) };
+  global.EfeNoelMuzik = api;
+  global.EfeMuzik = api;
 })(window);
