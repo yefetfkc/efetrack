@@ -11,7 +11,7 @@
         <span class="text-xs text-gray-400 font-normal">· beğendiklerine benzeyenler</span></span>
     </button>
     <button type="button" class="efe-oneriler-btn" title="Başka öneriler" aria-label="Başka öneriler" x-show="open"
-            hx-get="{% url 'efe_oneriler' %}?karistir=1" hx-target="closest .efe-oneriler" hx-swap="outerHTML">
+            hx-get="{% url 'efe_oneriler' %}?sayfa={{ next_page }}" hx-target="closest .efe-oneriler" hx-swap="outerHTML">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.5h2.5c3 0 4 7 7 7H14M12 9.5l2 2-2 2M2 11.5h2.5c1.2 0 2-1 2.6-2.2M9.4 6.7C10 5.5 10.8 4.5 12 4.5h2M12 2.5l2 2-2 2"/></svg>
     </button>
   </div>

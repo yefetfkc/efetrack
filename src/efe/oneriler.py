@@ -1,12 +1,13 @@
 """Home page suggestions: titles similar to the films and shows the user rated highly.
 
-The suggestions come from TMDB's "recommendations" of up to four recent favourites (score 8+, or the
-best-rated ones when there are none). Titles the user already tracks are left out. The result is kept for
-six hours per user, and the home page loads it after the page itself, so it never slows the page down.
+The suggestions come from TMDB's "recommendations" of up to fifteen recent favourites (score 8+, or the
+best-rated ones when there are none). Titles the user already tracks are left out. They form one pool,
+taking turns between the favourites; the bar shows twelve at a time and the "other suggestions" button
+moves to the next twelve (back to the start at the end). The pool is kept for six hours per user, and the
+home page loads the bar after the page itself, so it never slows the page down.
 """
 
 import logging
-import random
 
 from django.core.cache import cache
 from django.utils import timezone
@@ -18,7 +19,7 @@ from app.templatetags.app_tags import media_url
 logger = logging.getLogger(__name__)
 
 CACHE_SECONDS = 6 * 3600
-SEEDS = 4
+SEEDS = 15
 LIMIT = 12
 
 
@@ -56,7 +57,7 @@ def _tracked(user):
 
 
 def build(user):
-    """[{title, image, url, reason}] for the home page bar (may be empty)."""
+    """The whole pool: [{title, image, url, reason}] (may be empty)."""
     favourites = _favourites(user)
     if not favourites:
         return []
@@ -81,17 +82,18 @@ def build(user):
                 "kind": "Film" if kind == MediaTypes.MOVIE.value else "Dizi",
                 "reason": f"{title} gibi",
             })
-        per_seed.append(found[:6])
+        per_seed.append(found)
     # Take turns between the favourites, so the bar is not all about one title.
     result = []
-    while len(result) < LIMIT and any(per_seed):
+    while any(per_seed):
         for group in per_seed:
-            if group and len(result) < LIMIT:
+            if group:
                 result.append(group.pop(0))
     return result
 
 
 def cached(user, refresh=False):
+    """The pool, from the cache when possible."""
     key = cache_key(user)
     if not refresh:
         data = cache.get(key)
@@ -102,8 +104,12 @@ def cached(user, refresh=False):
     return data
 
 
-def shuffled(user):
-    """The cached suggestions in a new order (the "another set" button)."""
-    data = list(cached(user))
-    random.shuffle(data)
-    return data
+def page(user, number=0):
+    """(entries, next page number) for the bar: twelve suggestions at a time, wrapping round."""
+    pool = cached(user)
+    if not pool:
+        return [], 0
+    pages = max(1, -(-len(pool) // LIMIT))
+    number = number % pages
+    entries = pool[number * LIMIT:(number + 1) * LIMIT]
+    return entries, (number + 1) % pages
