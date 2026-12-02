@@ -13,6 +13,15 @@ SHOW_DAYS = 21
 
 ENTRIES = [
     {
+        "id": "2026-12-03b-1.0.11",
+        "surum": "1.0.11",
+        "date": date(2026, 12, 3),
+        "title": "efeTrack 1.0.11: puan geçmişi",
+        "items": [
+            ("⭐", "Bir yapımın puanını değiştirdiğinde eskisi kaybolmuyor: detay sayfasında \"Puanın\" kartının altında \"6 → 8 → 9\" gibi görünür; basınca tarihleriyle liste açılır. Yeniden izlediklerinde her izleyişin puanı ayrı yazar. Önceki değişiklikler de geriye dönük görünür."),
+        ],
+    },
+    {
         "id": "2026-12-03a-1.0.10",
         "surum": "1.0.10",
         "date": date(2026, 12, 3),

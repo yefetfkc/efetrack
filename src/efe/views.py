@@ -86,6 +86,18 @@ def suggestions(request):
 
 
 @require_GET
+def score_history(request, media_type, instance_id):
+    """The small "6 → 8 → 9" line under "Your score" on a details page (htmx; empty until the score changes)."""
+    from efe import score_history as efe_score_history  # noqa: PLC0415
+
+    media = app_helpers.get_owned_media_or_404(request, media_type, instance_id)
+    found = efe_score_history.points(media)
+    if len(found) < 2:
+        return HttpResponse("")
+    return render(request, "efe/components/score_history.html", {"points": found})
+
+
+@require_GET
 def live_search(request):
     """Search-as-you-type for the top bar: the first six results as JSON (cached ten minutes)."""
     from app import config  # noqa: PLC0415

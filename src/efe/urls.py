@@ -20,6 +20,7 @@ urlpatterns = [
     path("dock/devam", views.dock_continuing, name="efe_dock_continuing"),
     path("oneriler", views.suggestions, name="efe_oneriler"),
     path("arama/canli", views.live_search, name="efe_live_search"),
+    path("puan-gecmisi/<str:media_type>/<int:instance_id>", views.score_history, name="efe_score_history"),
     path("geri-al/<str:token>", views.undo_watch, name="efe_undo"),
     path("durum", views.status_page, name="efe_status"),
     path("arama/sure/<str:media_id>", views.show_length, name="efe_show_length"),

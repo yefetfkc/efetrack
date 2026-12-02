@@ -33,7 +33,7 @@ ALLOWED_EXACT = {
 }
 ALLOWED_PREFIXES = (
     "/details/", "/ekip/", "/list/", "/history_modal/", "/fragman/", "/evren/", "/puanlar/", "/oyuncu/",
-    "/dizi-karti/", "/bitirdim-karti/", "/kitap-uyarlamasi/", "/arama/sure/", "/toplam-sure/", "/poster-duvari/afis", "/static/", "/jsi18n/",
+    "/dizi-karti/", "/bitirdim-karti/", "/kitap-uyarlamasi/", "/arama/sure/", "/puan-gecmisi/", "/toplam-sure/", "/poster-duvari/afis", "/static/", "/jsi18n/",
 )
 # Inside allowed areas, still closed.
 BLOCKED_PREFIXES = ("/details/sync/",)

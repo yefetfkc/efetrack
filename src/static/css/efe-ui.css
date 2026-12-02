@@ -1152,3 +1152,18 @@ html[data-grid="gallery"] .media-grid > * > div > .p-3 a { font-size: 1rem; }
   border-radius: .5rem; box-shadow: 0 20px 50px -25px rgba(0, 0, 0, .85); }
 .efe-col-preview.is-busy { opacity: .6; }
 .efe-col-txt { font-style: normal; }
+
+/* Score history under "Your score" on details pages */
+.efe-score-history { position: relative; margin-top: .4rem; display: flex; justify-content: center; }
+.efe-score-history-btn { display: inline-flex; align-items: center; gap: .3rem; border: 0; background: transparent; cursor: pointer;
+  padding: 2px 6px; border-radius: 7px; font-size: .75rem; color: var(--ef-fg); opacity: .65; white-space: nowrap; }
+.efe-score-history-btn:hover { opacity: 1; background: var(--ef-hover, rgba(127,127,127,.12)); }
+.efe-score-history-btn svg { width: 13px; height: 13px; flex: none; }
+.efe-score-history-list { position: absolute; left: 0; top: calc(100% + 6px); z-index: 20; min-width: 15rem; padding: .7rem .8rem;
+  border-radius: 12px; background: var(--ef-menu, #1f2937); box-shadow: 0 12px 32px rgba(0,0,0,.35); }
+.efe-score-history-head { font-size: .7rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; opacity: .6; margin-bottom: .45rem; }
+.efe-score-history-list li { display: grid; grid-template-columns: 1fr auto; column-gap: .8rem; padding: .3rem 0; font-size: .8rem; }
+.efe-score-history-list li + li { border-top: 1px solid var(--ef-line, rgba(127,127,127,.18)); }
+.efe-score-history-label { font-weight: 600; color: var(--ef-fg); }
+.efe-score-history-date { grid-column: 1; font-size: .72rem; opacity: .6; }
+.efe-score-history-score { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-weight: 700; color: #facc15; }
